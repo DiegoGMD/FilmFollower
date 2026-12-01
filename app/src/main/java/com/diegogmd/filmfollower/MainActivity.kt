@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,7 +23,7 @@ import com.diegogmd.filmfollower.ui.pages.MainScreen
 import com.diegogmd.filmfollower.ui.pages.StartScreen
 import com.diegogmd.filmfollower.ui.theme.FilmFollowerTheme
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -40,10 +41,6 @@ class MainActivity : ComponentActivity() {
                         startDestination = startDestination,
                         modifier = Modifier.fillMaxSize()
                     ) {
-    //                    Thinking on deleting the splash screen
-    //                    composable("SplashScreen") {
-    //                        SplashScreen(rootNavController)
-    //                    }
                         composable("Start") {
                             StartScreen(modifier = Modifier.fillMaxSize(), navController = rootNavController)
                         }

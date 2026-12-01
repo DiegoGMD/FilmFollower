@@ -38,7 +38,9 @@
     <string name="hide">Hide</string>
     <string name="show">Show</string>
     <string name="language_text">Language</string>
+    <string name="language_system">System default</string>
     <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
     <string name="import_export_data">Import/Export Data</string>
     <string name="backup">Backup</string>
     <string name="backup_message_saved">Backup saved</string>

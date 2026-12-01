@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -39,17 +40,22 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -67,6 +73,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -82,6 +89,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.os.LocaleListCompat
 import androidx.core.view.WindowCompat
 import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.SecureStorage
@@ -129,6 +137,8 @@ private val themeOptions = listOf(
     ThemeOption(4, "Mega Dark", previewRes = null, Black, Gunmetal),
     ThemeOption(5, "Red Hacker", previewRes = null, Black, ScarletRush),
 )
+
+data class LanguageOption(val tag: String, val label: String)
 
 @Composable
 fun SettingsScreen(
@@ -294,52 +304,18 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        // ---------- Language ----------
-        SettingsSection(label = stringResource(R.string.language)) {
-            SettingsFieldRow(
-                title = stringResource(R.string.api_text),
-                supporting = stringResource(R.string.api_support_text),
-                value = apiToken,
-                onValueChange = {
-                    apiToken = it
-                    apiTokenError = it.isBlank()
-                },
-                isError = apiTokenError,
-                errorText = stringResource(R.string.api_support_text),
-                imeAction = ImeAction.Done,
-                keyboardType = KeyboardType.Password,
-                visualTransformation = if (showToken) VisualTransformation.None
-                else PasswordVisualTransformation(),
-                trailing = {
-                    TextButton(onClick = { showToken = !showToken }) {
-                        Text(
-                            if (showToken) stringResource(R.string.hide) else stringResource(R.string.show),
-                            color = Silver
-                        )
-                    }
-                },
-                saveLabel = stringResource(id = R.string.save),
-                onSave = {
-                    val valid = apiToken.isNotBlank()
-                    apiTokenError = !valid
-                    if (valid) {
-                        SecureStorage.changeApiReadAccessToken(context, apiToken.trim())
-                    }
-                }
-            )
-        }
-
-        Spacer(Modifier.height(16.dp))
-
         // ---------- Appearance ----------
         SettingsSection(label = stringResource(R.string.appearance)) {
+            LanguageRow()
+            Spacer(Modifier.height(8.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Theme", fontSize = 20.sp, color = Silver)
+                    Text(stringResource(R.string.theme), fontSize = 20.sp, color = Silver)
                     Text(
                         text = selectedTheme.name,
                         fontSize = 14.sp,
@@ -545,6 +521,82 @@ private fun SettingsSection(
                 modifier = Modifier.padding(horizontal = if (bleed) 0.dp else 24.dp),
                 content = content
             )
+        }
+    }
+}
+
+@Composable
+private fun LanguageRow() {
+    val languages = listOf(
+        LanguageOption("", stringResource(R.string.language_system)), // follow phone
+        LanguageOption("en", "English"),
+        LanguageOption("es", "Español"),
+        LanguageOption("ca", "Català")
+    )
+
+    var expanded by remember { mutableStateOf(false) }
+
+    val currentTag = AppCompatDelegate.getApplicationLocales().get(0)?.language ?: ""
+    val current = languages.firstOrNull { it.tag == currentTag } ?: languages.first()
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        // Left: title + current language, same as the Theme row
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.language_text), fontSize = 20.sp, color = Silver)
+            Text(
+                text = current.label,
+                fontSize = 14.sp,
+                color = Silver.copy(alpha = 0.7f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        // Right: same button as Theme, with the menu anchored to it
+        Box {
+            Button(
+                onClick = { expanded = true },
+                modifier = Modifier.height(48.dp),
+                shape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Silver,
+                    contentColor = Graphite
+                )
+            ) {
+                Text(stringResource(R.string.choose), fontSize = 16.sp)
+            }
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                containerColor = Graphite,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, Gunmetal)
+            ) {
+                languages.forEach { lang ->
+                    val selected = lang.tag == current.tag
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = lang.label,
+                                color = if (selected) Silver else Silver.copy(alpha = 0.7f),
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
+                        onClick = {
+                            expanded = false
+                            AppCompatDelegate.setApplicationLocales(
+                                LocaleListCompat.forLanguageTags(lang.tag)
+                            )
+                        }
+                    )
+                }
+            }
         }
     }
 }
