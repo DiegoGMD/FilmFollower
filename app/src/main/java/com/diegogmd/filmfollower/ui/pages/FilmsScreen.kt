@@ -36,7 +36,7 @@ import com.diegogmd.filmfollower.ui.theme.FilmTypography
 fun FilmsScreen(modifier: Modifier, navController: NavHostController) {
     val tabs = listOf(R.string.watch_list, R.string.upcoming)
     var selectedTab by remember { mutableIntStateOf(0) }
-    var context = LocalContext.current
+    val context = LocalContext.current
 
     Column(modifier = modifier.fillMaxSize()) {
         TabRow(

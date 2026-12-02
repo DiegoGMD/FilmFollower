@@ -63,6 +63,8 @@ import com.diegogmd.filmfollower.ui.theme.FilmTypography
 fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
     val context = LocalContext.current
     var refreshTick by remember { mutableIntStateOf(0) }
+    val lastSeenContent =
+        remember(refreshTick) { getAllFavouriteFilms(context)?.map { it.toCardUi() } }
     val favouriteFilms =
         remember(refreshTick) { getAllFavouriteFilms(context)?.map { it.toCardUi() } }
     val favouriteShows =
@@ -78,11 +80,11 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
         LazyColumn(modifier = Modifier.weight(1f)) {
             // TODO:
             //  I want it to be a list of all the last seen content (episodes and films)
-            //  I don't want to add tv shows so there is no duplicates
-            if (favouriteFilms != null) {
+            //  If an episode is recently seen, do not episode, do the show
+            if (lastSeenContent != null) {
                 item {
                     CarouselSection(
-                        "Last Seen", favouriteFilms.count(), favouriteFilms, navController
+                        "Last Seen", lastSeenContent.count(), lastSeenContent, navController
                     ) { refreshTick++ }
                 }
             }
@@ -100,7 +102,7 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
 
                     NavigationCard(
                         label = "Lists", modifier = Modifier.weight(1f)
-                    ) { /* Go to lists page */ }
+                    ) { navController.navigate("ListsScreen") }
                 }
             }
 
@@ -203,64 +205,47 @@ private fun ProfileHeader(
         else -> 32.sp
     }
 
-    Box(modifier = Modifier.fillMaxWidth()) {
-        // 1. Gradient overlay
-        Box(
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .background(MaterialTheme.colorScheme.onSurface)
+    ) {
+        Text(
+            text = username,
+            fontSize = titleSize,
+            lineHeight = titleSize * 1.2f,
+            textAlign = TextAlign.Center,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            style = FilmTypography.titleMedium,
             modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                            Color.Black.copy(alpha = 0.85f),
-                            Color.Black
-                        )
-                    )
-                )
+                .align(Alignment.Center)
+                .fillMaxWidth()
+                .padding(horizontal = 64.dp)
         )
 
-        // 2. Content
-        Column(
-            modifier = Modifier.fillMaxWidth()
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 10.dp)
+                .size(52.dp)
+                .clip(CircleShape)
+                .clickable { navController.navigate("SettingsScreen") },
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 20.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .clickable { navController.navigate("SettingsScreen") },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = "Settings",
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(10.dp))
-
-            Text(
-                text = username,
-                fontSize = titleSize,
-                lineHeight = titleSize * 1.2f,
-                textAlign = TextAlign.Center,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                style = FilmTypography.titleMedium,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
+            Icon(
+                imageVector = Icons.Default.Settings,
+                contentDescription = "Settings",
+                modifier = Modifier.size(24.dp)
             )
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.primary, thickness = 3.dp)
         }
+
+        HorizontalDivider(
+            modifier = Modifier.align(Alignment.BottomCenter),
+            color = MaterialTheme.colorScheme.primary,
+            thickness = 3.dp
+        )
     }
 }
 

@@ -40,7 +40,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -53,9 +52,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -73,7 +70,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -85,6 +81,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -128,7 +125,6 @@ data class ThemeOption(
 )
 
 // TODO: replace with your real screenshots.
-// I don't have them yet and considering not doing it, looks good and shows an approximation
 private val themeOptions = listOf(
     ThemeOption(0, "OldFilm", previewRes = null, DarkCoffee, LightCaramel),
     ThemeOption(1, "OldFilm B&W", previewRes = null, Graphite, Silver),
@@ -214,34 +210,23 @@ fun SettingsScreen(
         }
     }
 
-    Column(
+    Column(// TODO:
         modifier = modifier
             .fillMaxSize()
             .background(CarbonBlack)
             .then(modifier)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .padding(vertical = 20.dp)
-                .clickable(onClick = onBackClick),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Back",
-                tint = Silver,
-                modifier = Modifier.size(28.dp)
-            )
-        }
+        SettingsHeader(onBackClick)
 
-        Text(
-            text = stringResource(R.string.settings),
-            style = FilmTypography.titleMedium.copy(fontSize = 22.sp),
-            color = Silver,
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+        ) {
+
+        Spacer(Modifier.height(16.dp))
 
         // ---------- Account ----------
         SettingsSection(label = stringResource(R.string.account)) {
@@ -352,7 +337,7 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            Row (
+            Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -405,7 +390,11 @@ fun SettingsScreen(
             )
             Spacer(Modifier.height(8.dp))
             Text("DiegoGMD", fontSize = 20.sp, color = Silver)
-            Text(stringResource(R.string.developer), fontSize = 14.sp, color = Silver.copy(alpha = 0.7f))
+            Text(
+                stringResource(R.string.developer),
+                fontSize = 14.sp,
+                color = Silver.copy(alpha = 0.7f)
+            )
 
             Spacer(Modifier.height(16.dp))
             HorizontalDivider(color = Gunmetal, thickness = 1.dp)
@@ -423,7 +412,11 @@ fun SettingsScreen(
             )
             Spacer(Modifier.height(8.dp))
             Text("The Movie Database", fontSize = 20.sp, color = Silver)
-            Text(stringResource(R.string.tmdb_credit_text), fontSize = 14.sp, color = Silver.copy(alpha = 0.7f))
+            Text(
+                stringResource(R.string.tmdb_credit_text),
+                fontSize = 14.sp,
+                color = Silver.copy(alpha = 0.7f)
+            )
 
             Spacer(Modifier.height(12.dp))
 
@@ -454,8 +447,9 @@ fun SettingsScreen(
                 containerColor = Graphite,
                 titleContentColor = Silver,
                 textContentColor = Silver.copy(alpha = 0.7f),
-                title = { Text(stringResource(R.string.alert_dialog_title)) }, // TODO:
-                text = { Text(stringResource(R.string.alert_dialog_text))
+                title = { Text(stringResource(R.string.alert_dialog_title)) },
+                text = {
+                    Text(stringResource(R.string.alert_dialog_text))
                 },
                 confirmButton = {
                     TextButton(
@@ -476,7 +470,12 @@ fun SettingsScreen(
                             containerColor = Silver,
                             contentColor = Graphite
                         ), modifier = Modifier.height(48.dp), shape = RoundedCornerShape(16.dp)
-                    ) { Text(stringResource(R.string.alert_dialog_button_replace), color = Graphite) }
+                    ) {
+                        Text(
+                            stringResource(R.string.alert_dialog_button_replace),
+                            color = Graphite
+                        )
+                    }
                 },
                 dismissButton = {
                     TextButton(
@@ -493,6 +492,52 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(5.dp))
+        }
+    }
+}
+
+@Composable
+private fun SettingsHeader(onBackClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(72.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.settings),
+            fontSize = 32.sp,
+            lineHeight = 32.sp * 1.2f,
+            textAlign = TextAlign.Center,
+            color = Silver,
+            style = FilmTypography.titleMedium,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .fillMaxWidth()
+                .padding(horizontal = 64.dp)
+        )
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = 10.dp)
+                .size(52.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onBackClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                tint = Silver,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+
+        HorizontalDivider(
+            modifier = Modifier.align(Alignment.BottomCenter),
+            color = Silver,
+            thickness = 3.dp
+        )
     }
 }
 
@@ -544,7 +589,6 @@ private fun LanguageRow() {
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Left: title + current language, same as the Theme row
         Column(modifier = Modifier.weight(1f)) {
             Text(stringResource(R.string.language_text), fontSize = 20.sp, color = Silver)
             Text(
@@ -556,7 +600,6 @@ private fun LanguageRow() {
             )
         }
 
-        // Right: same button as Theme, with the menu anchored to it
         Box {
             Button(
                 onClick = { expanded = true },
