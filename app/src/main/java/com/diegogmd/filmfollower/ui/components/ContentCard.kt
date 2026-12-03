@@ -1,5 +1,6 @@
 package com.diegogmd.filmfollower.ui.components
 
+import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.diegogmd.filmfollower.R
+import com.diegogmd.filmfollower.model.ContentListItem
 import com.diegogmd.filmfollower.model.Episode
 import com.diegogmd.filmfollower.model.responses.MultiSearchResult
 import com.diegogmd.filmfollower.model.Film
@@ -137,6 +139,13 @@ fun MultiSearchResult.toCardUi(): ContentCardUi? {
         rating = vote_average.orNullIfUnrated()
     )
 }
+
+fun ContentListItem.toCardUiOrNull(context: Context): ContentCardUi? =
+    if (filmId != 0) {
+        getFilm(context, filmId)?.toCardUi()
+    } else {
+        getTvShow(context, showId)?.toCardUi()
+    }
 
 data class CardAction(
     val active: Boolean,
@@ -499,14 +508,24 @@ fun ContentCard(
 }
 
 @Composable
-fun EmptyContentCard(modifier: Modifier = Modifier, isFilm: Boolean) {
+fun EmptyContentCard(modifier: Modifier = Modifier, type: Int?) {
     Card(
         modifier = modifier.padding(8.dp),
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer)
     ) {
         val message =
-            if (isFilm) stringResource(R.string.empty_films) else stringResource(R.string.empty_tvshows)
+            if (type == 1) {
+                stringResource(R.string.empty_films)
+            } else if (type == 2) {
+                stringResource(R.string.empty_tvshows)
+            } else if (type == 3) {
+                stringResource(R.string.empty_statistics)
+            } else if (type == 4) {
+                stringResource(R.string.empty_lists)
+            } else { // isFilm == null
+                "Error"
+            }
 
         Column(
             modifier = Modifier.fillMaxSize(),

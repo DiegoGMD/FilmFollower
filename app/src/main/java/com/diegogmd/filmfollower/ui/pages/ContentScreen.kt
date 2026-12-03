@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.annotation.DrawableRes
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -32,15 +33,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -496,7 +502,7 @@ private fun ButtonArea(
             .fillMaxWidth()
             .padding(top = 8.dp)
             .padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) { // Button row
         ActionIconButton(
@@ -505,6 +511,7 @@ private fun ButtonArea(
             R.drawable.ic_play_arrow_24px,
             "Trailer button",
             "Trailer button",
+            modifier = Modifier.weight(1f),
             enabled = trailerAvailable,
             onAction = onTrailerClick
         )
@@ -514,6 +521,7 @@ private fun ButtonArea(
             R.drawable.ic_visibility_off_24px,
             "Completed",
             "Not completed",
+            modifier = Modifier.weight(1f),
             onAction = onSeenClick
         )
         ActionIconButton(
@@ -522,6 +530,7 @@ private fun ButtonArea(
             R.drawable.ic_favorite_24px,
             "Favourite",
             "Regular",
+            modifier = Modifier.weight(1f),
             onAction = onFavouriteClick
         )
         ActionIconButton(
@@ -530,6 +539,7 @@ private fun ButtonArea(
             R.drawable.ic_unarchive_24px,
             "Archived",
             "Unarchived",
+            modifier = Modifier.weight(1f),
             enabled = watchlisted,
             onAction = onArchiveClick
         )
@@ -539,6 +549,7 @@ private fun ButtonArea(
             R.drawable.ic_bookmark_24dp,
             "Watchlisted",
             "Not watchlisted",
+            modifier = Modifier.weight(1f),
             onAction = onWatchlistClick
         )
     }
@@ -563,6 +574,8 @@ private fun ContentHeader(
         title.length > 25 -> 26.sp
         else -> 32.sp
     }
+
+    var expanded by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxWidth()) {
 
@@ -616,14 +629,55 @@ private fun ContentHeader(
                         .align(Alignment.CenterEnd)
                         .size(52.dp)
                         .clip(CircleShape)
-                        .clickable(onClick = onReloadClick),
+                        .clickable { expanded = true },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = "Sync/Reload",
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = "Menu",
                         modifier = Modifier.size(24.dp)
                     )
+
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false },
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer)
+                    ) {
+                        DropdownMenuItem(
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Default.Refresh,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.surfaceContainer
+                                )
+                            },
+                            text = {
+                                Text("Reload")
+                            },
+                            onClick = {
+                                expanded = false
+                                onReloadClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Default.Add,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.surfaceContainer
+                                )
+                            },
+                            text = {
+                                Text("Add to list")
+                            },
+                            onClick = {
+                                expanded = false
+                                // TODO: add to list (next step)
+                            }
+                        )
+                    }
                 }
             }
 
@@ -717,7 +771,7 @@ private fun SectionCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp),
+            .padding(horizontal = 8.dp),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
@@ -742,7 +796,10 @@ private fun ContentBody(
     modifier: Modifier = Modifier,
     buttonArea: @Composable () -> Unit
 ) {
-    LazyColumn (modifier = modifier.fillMaxWidth()) {
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         item { buttonArea() }
 
         if (genres.isNotEmpty()) {
@@ -751,7 +808,7 @@ private fun ContentBody(
                     Text(
                         text = genres.joinToString(", "),
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 20.dp)
+                        modifier = Modifier.padding(horizontal = 20.dp)
                     )
                 }
             }
@@ -762,7 +819,7 @@ private fun ContentBody(
                 SectionCard("Overview") {
                     Text(
                         text = overview,
-                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 20.dp)
+                        modifier = Modifier.padding(horizontal = 20.dp)
                     )
                 }
             }
@@ -788,12 +845,13 @@ private fun ActionIconButton(
     @DrawableRes inactiveIcon: Int,
     activeDescription: String,
     inactiveDescription: String,
+    modifier: Modifier,
     enabled: Boolean = true,
     onAction: () -> Unit = {}
 ) {
     Box(
-        modifier = Modifier
-            .size(52.dp)
+        modifier = modifier
+            .height(52.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surface)
             .clickable(enabled = enabled, onClick = onAction),
@@ -948,8 +1006,9 @@ private fun SeasonDropdown(
         }
 
         // TODO:
-        //  I want to make a pop-up message when you set seen an episode
-        //  that is not the next one to the previous one seen. Do not block, make the warning
+        //  I want to make a pop-up message when you set "seen" an episode
+        //  that is not the next one you should see. Do not block, make the warning
+
         AnimatedVisibility(visible = expanded) {
             Column {
                 HorizontalDivider()

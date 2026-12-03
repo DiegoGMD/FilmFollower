@@ -13,18 +13,34 @@ class ContentList(
         val dbHelper = FilmFillowerDatabase(context)
         val db = dbHelper.writableDatabase
         var ok = false
+        val cleanName = name.trim()
+
+        if (cleanName.isEmpty()) {
+            Log.e("Database", "List name cannot be empty")
+            db.close()
+            return false
+        }
 
         try {
             val contentValues = ContentValues().apply {
                 put("list_id", listId)
-                put("name", name)
+                put("name", cleanName)
             }
             db.beginTransaction()
             try {
-                val rowId = db.insert("List", null, contentValues)
-                if (rowId == -1L) throw IllegalStateException("List insert returned -1")
-                db.setTransactionSuccessful()
-                ok = true
+                val exists = db.rawQuery( // Reject duplicates
+                    "SELECT 1 FROM List WHERE name = ? COLLATE NOCASE LIMIT 1",
+                    arrayOf(cleanName)
+                ).use { it.moveToFirst() }
+
+                if (exists) {
+                    Log.w("Database", "A list named '$cleanName' already exists")
+                } else {
+                    val rowId = db.insert("List", null, contentValues)
+                    if (rowId == -1L) throw IllegalStateException("List insert returned -1")
+                    db.setTransactionSuccessful()
+                    ok = true
+                }
             } finally {
                 db.endTransaction()
             }
@@ -65,6 +81,84 @@ fun getContentList(context: Context, listId: Int): ContentList? {
     }
 
     return theList
+}
+
+fun getAllContentList(context: Context, favouriteIncluded: Boolean = false): List<ContentList>? {
+    val db = FilmFillowerDatabase(context).readableDatabase
+    val theList = mutableListOf<ContentList>()
+
+    var query: String? = null
+    if (favouriteIncluded) {
+        query = """SELECT * FROM List ORDER BY name"""
+    } else {
+        query = """SELECT * FROM List WHERE id > 1 ORDER BY"""
+    }
+
+    try {
+        db.rawQuery(query, null).use { cursor ->
+            while (cursor.moveToNext()) {
+                val theContentList = ContentList(
+                    listId = cursor.getInt(cursor.getColumnIndexOrThrow("list_id")),
+                    name = cursor.getString(cursor.getColumnIndexOrThrow("name"))
+                )
+                theList.add(theContentList)
+            }
+        }
+        Log.d("Database", "Successful Mission: Getting all lists")
+    } catch (e: Exception) {
+        Log.e("Database", "Error getting all lists", e)
+        return null
+    } finally {
+        db.close()
+    }
+
+    return if (theList.isEmpty()) null else theList
+}
+
+fun getAllContentListData(context: Context): Map<String, List<ContentListItem>>? {
+    val db = FilmFillowerDatabase(context).readableDatabase
+    val result = LinkedHashMap<String, MutableList<ContentListItem>>()
+
+    val query = """
+        SELECT l.list_id, l.name, i.film_id, i.show_id, i.position
+        FROM List l
+        LEFT JOIN ListItem i ON i.list_id = l.list_id
+        ORDER BY l.list_id, i.position
+    """.trimIndent()
+
+    try {
+        db.rawQuery(query, null).use { cursor ->
+            val listIdCol = cursor.getColumnIndexOrThrow("list_id")
+            val nameCol = cursor.getColumnIndexOrThrow("name")
+            val filmIdCol = cursor.getColumnIndexOrThrow("film_id")
+            val showIdCol = cursor.getColumnIndexOrThrow("show_id")
+            val positionCol = cursor.getColumnIndexOrThrow("position")
+
+            while (cursor.moveToNext()) {
+                val name = cursor.getString(nameCol)
+                val items = result.getOrPut(name) { mutableListOf() }
+
+                if (!cursor.isNull(positionCol)) {
+                    items.add(
+                        ContentListItem(
+                            listId = cursor.getInt(listIdCol),
+                            filmId = cursor.getInt(filmIdCol),
+                            showId = cursor.getInt(showIdCol),
+                            position = cursor.getInt(positionCol)
+                        )
+                    )
+                }
+            }
+        }
+        Log.d("Database", "Successful Mission: Getting all lists")
+    } catch (e: Exception) {
+        Log.e("Database", "Error getting all lists", e)
+        return null
+    } finally {
+        db.close()
+    }
+
+    return if (result.isEmpty()) null else result
 }
 
 fun eraseContentList(context: Context, listId: Int): Int? {

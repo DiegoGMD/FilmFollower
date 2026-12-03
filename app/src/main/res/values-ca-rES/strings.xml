@@ -19,6 +19,8 @@
     <string name="no_internet">Sense conexió a internet</string>
     <string name="empty_films">No hi ha pel·lícules a la llista</string>
     <string name="empty_tvshows">No hi ha sèries a la llista</string>
+    <string name="empty_statistics">Les estadístiques no es poden calcular</string>
+    <string name="empty_lists">No hi ha llistes a la base de dades</string>
     <string name="username">Nom d\'usuari</string>
     <string name="read_access_token">Token d\'accés de lectura API</string>
     <string name="token_info_1">Pots obtindre el token registrant-te a </string>

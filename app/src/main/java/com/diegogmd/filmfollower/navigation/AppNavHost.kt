@@ -11,6 +11,7 @@ import androidx.navigation.navArgument
 import com.diegogmd.filmfollower.ui.pages.ContentScreenFilm
 import com.diegogmd.filmfollower.ui.pages.ContentScreenTvShow
 import com.diegogmd.filmfollower.ui.pages.FilmsScreen
+import com.diegogmd.filmfollower.ui.pages.ListsScreen
 import com.diegogmd.filmfollower.ui.pages.ProfileScreen
 import com.diegogmd.filmfollower.ui.pages.SearchScreen
 import com.diegogmd.filmfollower.ui.pages.SettingsScreen
@@ -43,6 +44,9 @@ fun AppNavHost(
             SettingsScreen(Modifier.fillMaxSize(),
                 onBackClick = { navController.popBackStack() }
             )
+        }
+        composable("ListsScreen") {
+            ListsScreen(Modifier.fillMaxSize(), navController)
         }
         composable(
             route = "film/{filmId}",

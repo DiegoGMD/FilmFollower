@@ -77,7 +77,7 @@ fun FilmsScreen(modifier: Modifier, navController: NavHostController) {
                     onChanged = { refreshTick++ }
                 )
             } else {
-                EmptyContentCard(modifier, true)
+                EmptyContentCard(modifier, 1)
             }
 
             1 -> if (watchlistedUpcomingFilms != null) {
@@ -89,7 +89,7 @@ fun FilmsScreen(modifier: Modifier, navController: NavHostController) {
                     onChanged = { refreshTick++ }
                 )
             } else {
-                EmptyContentCard(modifier, true)
+                EmptyContentCard(modifier, 1)
             }
         }
     }

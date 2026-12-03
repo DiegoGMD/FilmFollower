@@ -87,7 +87,7 @@ fun ShowsScreen(modifier: Modifier, navController: NavHostController){
                     onChanged = { refreshTick++ }
                 )
             } else {
-                EmptyContentCard(modifier, true)
+                EmptyContentCard(modifier, 2)
             }
 
             1 -> if (unreleasedNextEpisodes != null) {
@@ -99,7 +99,7 @@ fun ShowsScreen(modifier: Modifier, navController: NavHostController){
                     onChanged = { refreshTick++ }
                 )
             } else {
-                EmptyContentCard(modifier, true)
+                EmptyContentCard(modifier, 2)
             }
         }
     }
