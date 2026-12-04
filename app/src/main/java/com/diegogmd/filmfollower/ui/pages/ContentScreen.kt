@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,30 +35,37 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -82,14 +90,19 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import com.diegogmd.filmfollower.R
+import com.diegogmd.filmfollower.model.ContentList
+import com.diegogmd.filmfollower.model.ContentListItem
 import com.diegogmd.filmfollower.model.Episode
 import com.diegogmd.filmfollower.viewmodels.FilmViewModel
 import com.diegogmd.filmfollower.model.Film
 import com.diegogmd.filmfollower.model.Season
 import com.diegogmd.filmfollower.model.responses.MultiSearchResult
 import com.diegogmd.filmfollower.model.TvShow
+import com.diegogmd.filmfollower.model.eraseContentListItem
 import com.diegogmd.filmfollower.model.eraseFilm
 import com.diegogmd.filmfollower.model.eraseTvShow
+import com.diegogmd.filmfollower.model.getAllContentList
+import com.diegogmd.filmfollower.model.getContentListItem
 import com.diegogmd.filmfollower.model.getFilm
 import com.diegogmd.filmfollower.model.getTvShow
 import com.diegogmd.filmfollower.model.isFavouriteFilm
@@ -111,6 +124,7 @@ import com.diegogmd.filmfollower.ui.theme.FilmTypography
 import com.diegogmd.filmfollower.ui.theme.Graphite
 import com.diegogmd.filmfollower.ui.theme.Gunmetal
 import com.diegogmd.filmfollower.ui.theme.Silver
+import com.diegogmd.filmfollower.ui.theme.ThemeManager
 import com.diegogmd.filmfollower.ui.theme.placeholders
 import com.diegogmd.filmfollower.viewmodels.FilmViewModelFactory
 import com.diegogmd.filmfollower.viewmodels.TvShowViewModel
@@ -210,6 +224,7 @@ private fun FilmContentUI(
     var archived by remember(film.filmId) { mutableStateOf(isFilmStatus(context, film.filmId, "archived")) }
     var favourite by remember(film.filmId) { mutableStateOf(isFavouriteFilm(context, film.filmId)) }
     val trailerKey by viewModel.trailerKey.collectAsState()
+    var showLists by remember { mutableStateOf(false) }
 
     LaunchedEffect(film.filmId) { viewModel.loadTrailer(film.filmId) }
 
@@ -219,14 +234,15 @@ private fun FilmContentUI(
             .background(MaterialTheme.colorScheme.onSurface)
     ) {
         ContentHeader(
-            onBackClick = onBackClick,
-            onReloadClick = { viewModel.loadFilm(context, film.filmId, true) },
             film.title,
             film.originalTitle,
             film.releaseDate,
             film.runtime,
             film.rating,
-            film.posterPath
+            film.posterPath,
+            onBackClick = onBackClick,
+            onReloadClick = { viewModel.loadFilm(context, film.filmId, true) },
+            onAddToListClick = { showLists = true }
         )
 
         ContentBody(
@@ -301,6 +317,10 @@ private fun FilmContentUI(
                 )
             }
         )
+
+        if (showLists) {
+            AddToListSheet(filmId = film.filmId, canAdd = watchlisted, onDismiss = { showLists = false })
+        }
     }
 }
 
@@ -349,6 +369,7 @@ private fun TvShowContentUI(
     var pendingEpisode by remember { mutableStateOf<Episode?>(null) }
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf(R.string.about, R.string.episodes)
+    var showLists by remember { mutableStateOf(false) }
 
     LaunchedEffect(tvShow.showId) { viewModel.loadTrailer(tvShow.showId) }
 
@@ -358,14 +379,15 @@ private fun TvShowContentUI(
             .background(MaterialTheme.colorScheme.onSurface)
     ) {
         ContentHeader(
-            onBackClick = onBackClick,
-            onReloadClick = { viewModel.loadTvShow(context, tvShow.showId, true) },
             tvShow.title,
             tvShow.originalTitle,
             tvShow.firstAirDate,
             null,
             tvShow.rating,
-            tvShow.posterPath
+            tvShow.posterPath,
+            onBackClick = onBackClick,
+            onReloadClick = { viewModel.loadTvShow(context, tvShow.showId, true) },
+            onAddToListClick = { showLists = true }
         )
 
         TabRow(
@@ -448,7 +470,9 @@ private fun TvShowContentUI(
                             }
                         },
                         onTrailerClick = { trailerKey?.let { openTrailer(context, it) } })
-                })
+                }
+            )
+
 
             1 -> EpisodesTab(
                 showId = tvShow.showId,
@@ -470,6 +494,10 @@ private fun TvShowContentUI(
                 onSeasonChanged = { n -> viewModel.loadEpisodes(context, tvShow.showId, n) },
                 modifier = Modifier.weight(1f)
             )
+        }
+
+        if (showLists) {
+            AddToListSheet(showId = tvShow.showId, canAdd = watchlisted, onDismiss = { showLists = false })
         }
 
         pendingEpisode?.let { ep ->
@@ -500,7 +528,6 @@ private fun ButtonArea(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp)
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -557,14 +584,15 @@ private fun ButtonArea(
 
 @Composable
 private fun ContentHeader(
-    onBackClick: () -> Unit,
-    onReloadClick: () -> Unit,
     title: String,
     originalTitle: String? = null,
     releaseDate: LocalDate,
     runtime: Int?,
     rating: Double?,
     posterPath: String?,
+    onBackClick: () -> Unit = {},
+    onReloadClick: () -> Unit = {},
+    onAddToListClick: () -> Unit = {},
 ) {
     val showOriginal = !originalTitle.isNullOrBlank() &&
             !originalTitle.equals(title, ignoreCase = true)
@@ -613,16 +641,22 @@ private fun ContentHeader(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .padding(vertical = 8.dp, horizontal = 10.dp)
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                Box(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
-                        .size(28.dp)
-                        .clickable(onClick = onBackClick)
-                )
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onBackClick),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
 
                 Box(
                     modifier = Modifier
@@ -674,7 +708,7 @@ private fun ContentHeader(
                             },
                             onClick = {
                                 expanded = false
-                                // TODO: add to list (next step)
+                                onAddToListClick()
                             }
                         )
                     }
@@ -758,6 +792,7 @@ private fun ContentHeader(
                 )
             }
 
+            Spacer(Modifier.height(10.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.primary, thickness = 3.dp)
         }
     }
@@ -776,14 +811,18 @@ private fun SectionCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
     ) {
-        Text(
-            text = title,
-            fontSize = 20.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            style = FilmTypography.titleMedium
-        )
-        content()
+        Column(modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)) {
+            Text(
+                text = title,
+                fontSize = 20.sp,
+                textAlign = TextAlign.Center,
+                style = FilmTypography.titleMedium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 4.dp),
+            )
+            content()
+        }
     }
 }
 
@@ -798,7 +837,8 @@ private fun ContentBody(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item { buttonArea() }
 
@@ -880,7 +920,7 @@ private fun ContentCarousel(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp, bottom = 8.dp)
+            .padding(top = 8.dp)
     ) {
         items(content, key = { "${it.media_type}-${it.id}" }) { item ->
             ContentCard(
@@ -925,7 +965,11 @@ private fun EpisodesTab(
             contentAlignment = Alignment.Center
         ) { Text("No seasons available", textAlign = TextAlign.Center) }
 
-        else -> LazyColumn(modifier = modifier.fillMaxWidth()) {
+        else -> LazyColumn(
+            modifier = modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             items(seasons, key = { it.seasonNumber }) { season ->
                 val n = season.seasonNumber
                 val isExpanded = n in expandedSeasons
@@ -1007,7 +1051,8 @@ private fun SeasonDropdown(
 
         // TODO:
         //  I want to make a pop-up message when you set "seen" an episode
-        //  that is not the next one you should see. Do not block, make the warning
+        //  that is not the next one you should see. Do not block,
+        //  make the warning before making it "seen"
 
         AnimatedVisibility(visible = expanded) {
             Column {
@@ -1083,6 +1128,125 @@ private fun OutOfOrderEpisodeDialog(
             ) { Text("Cancel", color = Graphite) }
         }
     )
+}
+
+@Composable
+private fun AddToListSheet(filmId: Int = 0, showId: Int = 0, canAdd: Boolean, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val lists = remember { getAllContentList(context) ?: emptyList() }
+    val memberOf = remember {
+        mutableStateListOf<Int>().apply {
+            lists.filter {
+                getContentListItem(context, listId = it.listId, filmId = filmId, showId = showId) != null
+            }.forEach { add(it.listId) }
+        }
+    }
+
+    ListsSheet(
+        lists = lists,
+        selectedListIds = memberOf.toSet(),
+        onToggle = { list ->
+            if (list.listId in memberOf) {
+                if (eraseContentListItem(context, list.listId, filmId = filmId, showId = showId) == 1) {
+                    memberOf.remove(list.listId)
+                }
+            } else if (!canAdd) {
+                Toast.makeText(context, "Add it to your watchlist first", Toast.LENGTH_SHORT).show()
+            } else {
+                if (ContentListItem(list.listId, filmId, showId).insertNewContentListItem(context)) {
+                    memberOf.add(list.listId)
+                }
+            }
+        },
+        onDismiss = onDismiss
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ListsSheet(
+    lists: List<ContentList>,
+    selectedListIds: Set<Int>,
+    onToggle: (ContentList) -> Unit,
+    onDismiss: () -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.onSurface) }
+    ) {
+        Column(
+            modifier = Modifier
+                .navigationBarsPadding()
+                .padding(bottom = 16.dp)
+                .fillMaxWidth()
+        ) {
+            Text(
+                text = "Add to list",
+                fontSize = 24.sp,
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+            Text(
+                text = "Tap a list to add or remove it",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+            Spacer(Modifier.height(16.dp))
+
+            if (lists.isEmpty()) {
+                Text(
+                    text = "You don't have any lists yet",
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
+                )
+            } else {
+                LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
+                    items(lists, key = { it.listId }) { list ->
+                        val selected = list.listId in selectedListIds
+                        Row(modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onToggle(list) }
+                            .padding(horizontal = 24.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = list.name,
+                                fontSize = 18.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Box(Modifier.size(24.dp)) {
+                                if (selected) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = "In this list",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+
+            Button( // Make it horizontally centered
+                onClick = onDismiss,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .height(48.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onSurface,
+                    contentColor = MaterialTheme.colorScheme.surface
+                ),
+                shape = RoundedCornerShape(24.dp)
+            ) {
+                Text(stringResource(R.string.done), fontSize = 16.sp)
+            }
+        }
+    }
 }
 
 @Composable

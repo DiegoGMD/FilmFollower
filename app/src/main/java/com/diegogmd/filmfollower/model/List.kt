@@ -23,7 +23,7 @@ class ContentList(
 
         try {
             val contentValues = ContentValues().apply {
-                put("list_id", listId)
+                if (listId != 0) put("list_id", listId)
                 put("name", cleanName)
             }
             db.beginTransaction()
@@ -91,7 +91,7 @@ fun getAllContentList(context: Context, favouriteIncluded: Boolean = false): Lis
     if (favouriteIncluded) {
         query = """SELECT * FROM List ORDER BY name"""
     } else {
-        query = """SELECT * FROM List WHERE id > 1 ORDER BY"""
+        query = """SELECT * FROM List WHERE list_id > 1 ORDER BY name"""
     }
 
     try {

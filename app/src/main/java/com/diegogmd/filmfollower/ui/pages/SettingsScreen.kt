@@ -42,6 +42,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -210,7 +211,7 @@ fun SettingsScreen(
         }
     }
 
-    Column(// TODO:
+    Column(
         modifier = modifier
             .fillMaxSize()
             .background(CarbonBlack)
@@ -778,7 +779,8 @@ private fun ThemePreviewSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Graphite,
-        contentColor = Silver
+        contentColor = Silver,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = Silver) }
     ) {
         Column(modifier = Modifier
             .navigationBarsPadding()
