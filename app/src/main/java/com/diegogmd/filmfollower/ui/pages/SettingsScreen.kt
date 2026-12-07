@@ -131,7 +131,7 @@ private val themeOptions = listOf(
     ThemeOption(1, "OldFilm B&W", previewRes = null, Graphite, Silver),
     ThemeOption(2, "Movie Time", previewRes = null, Black, BrightGold),
     ThemeOption(3, "Cold Blue", previewRes = null, JetBlack, SlateGrey),
-    ThemeOption(4, "Mega Dark", previewRes = null, Black, Gunmetal),
+    ThemeOption(4, "Darkness", previewRes = null, Black, Gunmetal),
     ThemeOption(5, "Red Hacker", previewRes = null, Black, ScarletRush),
 )
 
@@ -441,8 +441,7 @@ fun SettingsScreen(
         }
 
         pendingImportUri?.let { uri ->
-            AlertDialog(
-                modifier = Modifier.border(1.dp, Gunmetal, RoundedCornerShape(12.dp)),
+            AlertDialog(modifier = Modifier.border(1.dp, Gunmetal, RoundedCornerShape(12.dp)),
                 shape = RoundedCornerShape(12.dp),
                 onDismissRequest = { pendingImportUri = null },
                 containerColor = Graphite,
@@ -466,30 +465,24 @@ fun SettingsScreen(
                                     Toast.LENGTH_LONG
                                 ).show()
                             }
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Silver,
-                            contentColor = Graphite
+                        }, colors = ButtonDefaults.buttonColors(
+                            containerColor = Silver, contentColor = Graphite
                         ), modifier = Modifier.height(48.dp), shape = RoundedCornerShape(16.dp)
                     ) {
                         Text(
-                            stringResource(R.string.alert_dialog_button_replace),
-                            color = Graphite
+                            stringResource(R.string.alert_dialog_button_replace), color = Graphite
                         )
                     }
                 },
                 dismissButton = {
                     TextButton(
-                        onClick = { pendingImportUri = null },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Silver,
-                            contentColor = Graphite
+                        onClick = { pendingImportUri = null }, colors = ButtonDefaults.buttonColors(
+                            containerColor = Silver, contentColor = Graphite
                         ), modifier = Modifier.height(48.dp), shape = RoundedCornerShape(16.dp)
                     ) {
                         Text(stringResource(R.string.alert_dialog_button_cancel), color = Graphite)
                     }
-                }
-            )
+                })
         }
 
         Spacer(Modifier.height(5.dp))

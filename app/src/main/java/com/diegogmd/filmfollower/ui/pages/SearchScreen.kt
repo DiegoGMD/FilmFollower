@@ -103,13 +103,13 @@ fun SearchScreen(
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
                 },
-                trailingIcon = { // TODO: Filter genre so you can search for genres (I want the top Drama + Crime)
-                    Icon(
-                        imageVector = Icons.Default.Menu,
-                        contentDescription = "Filter",
-                        tint = MaterialTheme.colorScheme.onPrimary
-                    )
-                },
+//                trailingIcon = { // TODO: Filter genre so you can search for genres (I want the top Drama + Crime)
+//                    Icon(
+//                        imageVector = Icons.Default.Menu,
+//                        contentDescription = "Filter",
+//                        tint = MaterialTheme.colorScheme.onPrimary
+//                    )
+//                },
                 maxLines = 1
             )
         }

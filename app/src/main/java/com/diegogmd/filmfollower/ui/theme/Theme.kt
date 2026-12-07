@@ -93,16 +93,14 @@ private val OldFilmColorScheme = darkColorScheme(
 )
 
 private val OldFilmBWColorScheme = darkColorScheme(
-    // Accent: caramel fills with coffee text (buttons, check marks, selected states)
     primary = Silver,
     onPrimary = Graphite,
     primaryContainer = Graphite,
     onPrimaryContainer = Silver,
 
-    // Supporting: copper for unselected nav/tab items
     secondary = GreyOlive,
     onSecondary = Graphite,
-    secondaryContainer = DimGrey, // nav-bar indicator pill (icon only, no text)
+    secondaryContainer = DimGrey,
     onSecondaryContainer = Silver,
 
     tertiary = GreyOlive,
@@ -110,26 +108,21 @@ private val OldFilmBWColorScheme = darkColorScheme(
     tertiaryContainer = Graphite,
     onTertiaryContainer = Silver,
 
-    // Page background (as in the original scheme)
     background = DimGrey,
     onBackground = Silver,
 
-    // Caramel paper: ContentCard, EpisodeContentCard, Genres/Overview cards, search field
     surface = Silver,
     onSurface = Graphite,
     surfaceTint = Silver,
 
-    // Dark tonal panels: Settings sections, bottom sheet
     surfaceVariant = Graphite,
     onSurfaceVariant = Silver,
 
-    // Default content color for these is onSurface (coffee), so keep them caramel.
-    // Dark components should pass their container color explicitly, as the bars already do.
     surfaceContainerLowest = Silver,
     surfaceContainerLow = Silver,
     surfaceContainer = Graphite,
     surfaceContainerHigh = Silver,
-    surfaceContainerHighest = Silver, // <- CARD COLOR (default for Card { })
+    surfaceContainerHighest = Silver,
 
     outline = GreyOlive,
     outlineVariant = DimGrey,
@@ -137,7 +130,6 @@ private val OldFilmBWColorScheme = darkColorScheme(
     error = ErrorSoft,
     onError = Graphite,
 
-    // Snackbars: dark pill with caramel text/action
     inverseSurface = Graphite,
     inverseOnSurface = Silver,
     inversePrimary = Silver,
@@ -146,16 +138,14 @@ private val OldFilmBWColorScheme = darkColorScheme(
 )
 
 private val ColdBlueColorScheme = darkColorScheme(
-    // Accent: caramel fills with coffee text (buttons, check marks, selected states)
     primary = SlateGrey,
     onPrimary = Black,
     primaryContainer = Black,
     onPrimaryContainer = SlateGrey,
 
-    // Supporting: copper for unselected nav/tab items
     secondary = BalticBlue,
     onSecondary = Black,
-    secondaryContainer = JetBlack, // nav-bar indicator pill (icon only, no text)
+    secondaryContainer = JetBlack,
     onSecondaryContainer = SlateGrey,
 
     tertiary = BalticBlue,
@@ -163,26 +153,21 @@ private val ColdBlueColorScheme = darkColorScheme(
     tertiaryContainer = Black,
     onTertiaryContainer = SlateGrey,
 
-    // Page background (as in the original scheme)
     background = JetBlack,
     onBackground = SlateGrey,
 
-    // Caramel paper: ContentCard, EpisodeContentCard, Genres/Overview cards, search field
     surface = SlateGrey,
     onSurface = Black,
     surfaceTint = SlateGrey,
 
-    // Dark tonal panels: Settings sections, bottom sheet
     surfaceVariant = Black,
     onSurfaceVariant = SlateGrey,
 
-    // Default content color for these is onSurface (coffee), so keep them caramel.
-    // Dark components should pass their container color explicitly, as the bars already do.
     surfaceContainerLowest = SlateGrey,
     surfaceContainerLow = SlateGrey,
     surfaceContainer = Black,
     surfaceContainerHigh = SlateGrey,
-    surfaceContainerHighest = SlateGrey, // <- CARD COLOR (default for Card { })
+    surfaceContainerHighest = SlateGrey,
 
     outline = BalticBlue,
     outlineVariant = JetBlack,
@@ -190,7 +175,6 @@ private val ColdBlueColorScheme = darkColorScheme(
     error = ErrorSoft,
     onError = Black,
 
-    // Snackbars: dark pill with caramel text/action
     inverseSurface = Black,
     inverseOnSurface = SlateGrey,
     inversePrimary = SlateGrey,
@@ -199,16 +183,14 @@ private val ColdBlueColorScheme = darkColorScheme(
 )
 
 private val MovieTimeColorScheme = darkColorScheme(
-    // Accent: caramel fills with coffee text (buttons, check marks, selected states)
     primary = BrightGold,
     onPrimary = Black,
     primaryContainer = Black,
     onPrimaryContainer = BrightGold,
 
-    // Supporting: copper for unselected nav/tab items
     secondary = Graphite,
     onSecondary = White100,
-    secondaryContainer = CarbonBlack, // nav-bar indicator pill (icon only, no text)
+    secondaryContainer = CarbonBlack,
     onSecondaryContainer = BrightGold,
 
     tertiary = Graphite,
@@ -216,26 +198,21 @@ private val MovieTimeColorScheme = darkColorScheme(
     tertiaryContainer = Black,
     onTertiaryContainer = BrightGold,
 
-    // Page background (as in the original scheme)
     background = CarbonBlack,
     onBackground = BrightGold,
 
-    // Caramel paper: ContentCard, EpisodeContentCard, Genres/Overview cards, search field
     surface = Graphite,
     onSurface = Black,
     surfaceTint = BrightGold,
 
-    // Dark tonal panels: Settings sections, bottom sheet
     surfaceVariant = Black,
     onSurfaceVariant = BrightGold,
 
-    // Default content color for these is onSurface (coffee), so keep them caramel.
-    // Dark components should pass their container color explicitly, as the bars already do.
     surfaceContainerLowest = BrightGold,
     surfaceContainerLow = BrightGold,
     surfaceContainer = Black,
     surfaceContainerHigh = BrightGold,
-    surfaceContainerHighest = Graphite, // <- CARD COLOR (default for Card { })
+    surfaceContainerHighest = Graphite,
 
     outline = Graphite,
     outlineVariant = CarbonBlack,
@@ -243,7 +220,6 @@ private val MovieTimeColorScheme = darkColorScheme(
     error = ErrorSoft,
     onError = Black,
 
-    // Snackbars: dark pill with caramel text/action
     inverseSurface = Black,
     inverseOnSurface = BrightGold,
     inversePrimary = BrightGold,
@@ -251,17 +227,15 @@ private val MovieTimeColorScheme = darkColorScheme(
     scrim = Black,
 )
 
-private val MegaDarkColorScheme = darkColorScheme(
-    // Accent: caramel fills with coffee text (buttons, check marks, selected states)
+private val DarknessColorScheme = darkColorScheme(
     primary = Silver, //Gunmetal,
     onPrimary = Black,
     primaryContainer = Black,
     onPrimaryContainer = Gunmetal,
 
-    // Supporting: copper for unselected nav/tab items
     secondary = Graphite,
     onSecondary = Black,
-    secondaryContainer = CarbonBlack, // nav-bar indicator pill (icon only, no text)
+    secondaryContainer = CarbonBlack,
     onSecondaryContainer = Gunmetal,
 
     tertiary = Graphite,
@@ -269,26 +243,21 @@ private val MegaDarkColorScheme = darkColorScheme(
     tertiaryContainer = Black,
     onTertiaryContainer = Gunmetal,
 
-    // Page background (as in the original scheme)
     background = CarbonBlack,
     onBackground = Gunmetal,
 
-    // Caramel paper: ContentCard, EpisodeContentCard, Genres/Overview cards, search field
     surface = Gunmetal,
     onSurface = Black,
     surfaceTint = Gunmetal,
 
-    // Dark tonal panels: Settings sections, bottom sheet
     surfaceVariant = Black,
     onSurfaceVariant = Gunmetal,
 
-    // Default content color for these is onSurface (coffee), so keep them caramel.
-    // Dark components should pass their container color explicitly, as the bars already do.
     surfaceContainerLowest = Gunmetal,
     surfaceContainerLow = Gunmetal,
     surfaceContainer = Black,
     surfaceContainerHigh = Gunmetal,
-    surfaceContainerHighest = Gunmetal, // <- CARD COLOR (default for Card { })
+    surfaceContainerHighest = Gunmetal,
 
     outline = Graphite,
     outlineVariant = CarbonBlack,
@@ -296,7 +265,6 @@ private val MegaDarkColorScheme = darkColorScheme(
     error = ErrorSoft,
     onError = Black,
 
-    // Snackbars: dark pill with caramel text/action
     inverseSurface = Black,
     inverseOnSurface = Gunmetal,
     inversePrimary = Gunmetal,
@@ -305,16 +273,14 @@ private val MegaDarkColorScheme = darkColorScheme(
 )
 
 private val RedHackerColorScheme = darkColorScheme(
-    // Accent: caramel fills with coffee text (buttons, check marks, selected states)
     primary = ScarletRush,
     onPrimary = Black,
     primaryContainer = Black,
     onPrimaryContainer = ScarletRush,
 
-    // Supporting: copper for unselected nav/tab items
     secondary = Graphite,
     onSecondary = Black,
-    secondaryContainer = CarbonBlack, // nav-bar indicator pill (icon only, no text)
+    secondaryContainer = CarbonBlack,
     onSecondaryContainer = ScarletRush,
 
     tertiary = Graphite,
@@ -322,26 +288,21 @@ private val RedHackerColorScheme = darkColorScheme(
     tertiaryContainer = Black,
     onTertiaryContainer = ScarletRush,
 
-    // Page background (as in the original scheme)
     background = CarbonBlack,
     onBackground = ScarletRush,
 
-    // Caramel paper: ContentCard, EpisodeContentCard, Genres/Overview cards, search field
     surface = Graphite,
     onSurface = Black,
     surfaceTint = ScarletRush,
 
-    // Dark tonal panels: Settings sections, bottom sheet
     surfaceVariant = Black,
     onSurfaceVariant = ScarletRush,
 
-    // Default content color for these is onSurface (coffee), so keep them caramel.
-    // Dark components should pass their container color explicitly, as the bars already do.
     surfaceContainerLowest = ScarletRush,
     surfaceContainerLow = ScarletRush,
     surfaceContainer = Black,
     surfaceContainerHigh = ScarletRush,
-    surfaceContainerHighest = Graphite, // <- CARD COLOR (default for Card { })
+    surfaceContainerHighest = Graphite,
 
     outline = Graphite,
     outlineVariant = CarbonBlack,
@@ -349,7 +310,6 @@ private val RedHackerColorScheme = darkColorScheme(
     error = ErrorSoft,
     onError = Black,
 
-    // Snackbars: dark pill with caramel text/action
     inverseSurface = Black,
     inverseOnSurface = ScarletRush,
     inversePrimary = ScarletRush,
@@ -372,7 +332,7 @@ private val OldFilmPlaceholders = ThemePlaceholders(R.drawable.placeholder_poste
 private val OldFilmBWPlaceholders = ThemePlaceholders(R.drawable.placeholder_poster_oldfilmbw)
 private val MovieTimePlaceholders = ThemePlaceholders(R.drawable.placeholder_poster_movietime)
 private val ColdBluePlaceholders = ThemePlaceholders(R.drawable.placeholder_poster_coldblue)
-private val MegaDarkPlaceholders = ThemePlaceholders(R.drawable.placeholder_poster_megadark)
+private val DarknessPlaceholders = ThemePlaceholders(R.drawable.placeholder_poster_megadark)
 private val RedHackerPlaceholders = ThemePlaceholders(R.drawable.placeholder_poster_megadark)
 
 @Composable
@@ -397,7 +357,7 @@ fun FilmFollowerTheme(
         ThemeManager.OLD_FILM_BW -> OldFilmBWColorScheme
         ThemeManager.MOVIE_TIME -> MovieTimeColorScheme
         ThemeManager.COLD_BLUE -> ColdBlueColorScheme
-        ThemeManager.MEGA_DARK -> MegaDarkColorScheme
+        ThemeManager.DARKNESS -> DarknessColorScheme
         ThemeManager.RED_HACKER -> RedHackerColorScheme
         else -> OldFilmColorScheme
     }
@@ -406,7 +366,7 @@ fun FilmFollowerTheme(
         ThemeManager.OLD_FILM_BW -> OldFilmBWPlaceholders
         ThemeManager.MOVIE_TIME -> MovieTimePlaceholders
         ThemeManager.COLD_BLUE -> ColdBluePlaceholders
-        ThemeManager.MEGA_DARK -> MegaDarkPlaceholders
+        ThemeManager.DARKNESS -> DarknessPlaceholders
         ThemeManager.RED_HACKER -> RedHackerPlaceholders
         else -> OldFilmPlaceholders
     }

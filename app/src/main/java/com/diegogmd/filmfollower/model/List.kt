@@ -171,14 +171,16 @@ fun eraseContentList(context: Context, listId: Int): Int? {
         val db = dbHelper.writableDatabase
 
         try {
-            db.execSQL(
-                "DELETE FROM List WHERE list_id = ?", arrayOf(listId.toString())
-            )
+            db.beginTransaction()
+            db.execSQL("DELETE FROM ListItem WHERE list_id = ?", arrayOf(listId.toString()))
+            db.execSQL("DELETE FROM List WHERE list_id = ?", arrayOf(listId.toString()))
+            db.setTransactionSuccessful()
             Log.d("Database", "List with ID $listId deleted successfully")
         } catch (e: Exception) {
             Log.e("Database", "Error deleting list", e)
             return 0
         } finally {
+            db.endTransaction()
             db.close()
         }
         return 1

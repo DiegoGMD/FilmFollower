@@ -3,7 +3,9 @@ package com.diegogmd.filmfollower.ui.components
 import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,10 +17,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.model.ContentListItem
@@ -769,6 +776,77 @@ fun rememberSeasonCardAction(
                 else setSeasonWatched(context, showId, seasonNumber)
             }
             if (ok) onChanged()
+        }
+    }
+}
+
+@Composable
+fun CarouselCard(
+    title: String,
+    itemCount: Int?,
+    content: List<ContentCardUi?>,
+    navController: NavHostController,
+    // onChanged: () -> Unit = {},
+    onClick: () -> Unit = {}
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
+        onClick = onClick
+    ) {
+        val listState = rememberLazyListState()
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        ) {
+            Text(
+                text = title,
+                fontSize = 20.sp,
+                textAlign = TextAlign.Center,
+                style = FilmTypography.titleMedium,
+                modifier = Modifier.align(Alignment.Center)
+            )
+
+            if (itemCount != null) {
+                Text(
+                    text = "( $itemCount )",
+                    fontSize = 20.sp,
+                    style = FilmTypography.titleMedium,
+                    modifier = Modifier.align(Alignment.CenterEnd)
+                )
+            }
+        }
+
+        LazyRow(
+            state = listState,
+            flingBehavior = rememberSnapFlingBehavior(lazyListState = listState),
+            contentPadding = PaddingValues(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp, bottom = 8.dp)
+        ) {
+            items(content, key = { "${it?.mediaType}-${it?.id}" }) { item ->
+                if (item != null) {
+                    ContentCard(
+                        content = item,
+                        orientation = true,
+                        onClick = { ui ->
+                            val route = when (ui.mediaType) {
+                                MediaType.Film -> "film/${ui.id}"
+                                MediaType.TvShow -> "show/${ui.id}"
+                            }
+                            navController.navigate(route)
+                        }
+                    )
+                }
+            }
         }
     }
 }
