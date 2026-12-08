@@ -1,6 +1,7 @@
 package com.diegogmd.filmfollower.ui.pages
 
 import android.widget.Toast
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,11 +27,16 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,12 +48,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -62,11 +70,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.model.ContentList
 import com.diegogmd.filmfollower.model.eraseContentList
 import com.diegogmd.filmfollower.model.getAllContentList
 import com.diegogmd.filmfollower.model.getAllContentListData
+import com.diegogmd.filmfollower.model.saveContentListOrder
 import com.diegogmd.filmfollower.ui.components.CarouselCard
 import com.diegogmd.filmfollower.ui.components.ContentCard
 import com.diegogmd.filmfollower.ui.components.ContentCardUi
@@ -74,8 +82,8 @@ import com.diegogmd.filmfollower.ui.components.EmptyContentCard
 import com.diegogmd.filmfollower.ui.components.MediaType
 import com.diegogmd.filmfollower.ui.components.toCardUiOrNull
 import com.diegogmd.filmfollower.ui.theme.FilmTypography
-import com.diegogmd.filmfollower.ui.theme.Graphite
-import com.diegogmd.filmfollower.ui.theme.Silver
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyGridState
 
 @Composable
 fun ListsScreen(modifier: Modifier, navController: NavHostController) {
@@ -90,7 +98,11 @@ fun ListsScreen(modifier: Modifier, navController: NavHostController) {
     var openedListName by remember { mutableStateOf<String?>(null) }
 
     Column {
-        ListsHeader(navController, onAddClick = { showCreateDialog = true })
+        ListsHeader(
+            navController,
+            onAddClick = { showCreateDialog = true },
+            onImportClick = { /* TODO */ }
+        )
 
         if (lists != null) {
             LazyColumn(modifier = Modifier.weight(1f)) {
@@ -125,23 +137,31 @@ fun ListsScreen(modifier: Modifier, navController: NavHostController) {
             val cards = lists?.firstOrNull { it.first == name }?.second.orEmpty()
             val listId = remember(name, refreshTick) {
                 getAllContentList(
-                    context,
-                    favouriteIncluded = true
+                    context, favouriteIncluded = true
                 )?.firstOrNull { it.name == name }?.listId
             }
 
             ListDetailDialog(title = name,
                 cards = cards,
                 navController = navController,
-                canDelete = listId != null && listId != 1,
-                onSave = { /* TODO: save modifications */ },
+                canDelete = listId != null && listId > 1,
+                onSave = { newOrder ->
+                    if (listId != null) {
+                        val ok = saveContentListOrder(
+                            context, listId,
+                            newOrder.map { ui ->
+                                if (ui.mediaType == MediaType.Film) ui.id to 0 else 0 to ui.id
+                            }
+                        )
+                        if (ok) refreshTick++
+                        else Toast.makeText(context, "Couldn't save the new order", Toast.LENGTH_SHORT).show()
+                    }
+                },
                 onDelete = {
                     if (listId != null) {
                         if (listId <= 1) {
                             Toast.makeText(
-                                context,
-                                "You can't delete favourite lists",
-                                Toast.LENGTH_SHORT
+                                context, "You can't delete favourite lists", Toast.LENGTH_SHORT
                             ).show()
                         } else if (eraseContentList(context, listId) == 1) {
                             openedListName = null
@@ -155,7 +175,13 @@ fun ListsScreen(modifier: Modifier, navController: NavHostController) {
 }
 
 @Composable
-private fun ListsHeader(navController: NavHostController, onAddClick: () -> Unit) {
+private fun ListsHeader(
+    navController: NavHostController,
+    onAddClick: () -> Unit,
+    onImportClick: () -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -198,14 +224,54 @@ private fun ListsHeader(navController: NavHostController, onAddClick: () -> Unit
                 .padding(end = 10.dp)
                 .size(52.dp)
                 .clip(CircleShape)
-                .clickable(onClick = onAddClick),
+                .clickable { expanded = true },
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
-                contentDescription = "Back",
+                contentDescription = "Add",
                 modifier = Modifier.size(32.dp)
             )
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                containerColor = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.surfaceContainer
+                )
+            ) {
+                DropdownMenuItem( // should launch the dialog "showCreateDialog"
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.surfaceContainer
+                        )
+                    },
+                    text = { Text("New list") },
+                    onClick = {
+                        expanded = false
+                        onAddClick()
+                    }
+                )
+                DropdownMenuItem( // So I can see lists that come as an sqlite file
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Share,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.surfaceContainer
+                        )
+                    },
+                    text = { Text("Import from file") },
+                    onClick = {
+                        expanded = false
+                        onImportClick()
+                    }
+                )
+            }
         }
 
         HorizontalDivider(
@@ -256,12 +322,20 @@ private fun CreateListDialog(
                 if (!onCreate(name.trim())) {
                     error = "Couldn't create it. That name may already exist"
                 }
-            }, colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.onSurface)
+            }, shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ), border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
         ) { Text("Create") }
     }, dismissButton = {
         TextButton(
             onClick = onDismiss,
-            colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.onSurface)
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
         ) { Text("Cancel") }
     })
 }
@@ -272,15 +346,24 @@ private fun ListDetailDialog(
     cards: List<ContentCardUi>,
     navController: NavHostController,
     canDelete: Boolean = false,
-    onSave: () -> Unit,
+    onSave: (List<ContentCardUi>) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    var expanded by remember { mutableStateOf(false) }
     var editMode by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
+    val orderedCards =
+        remember(cards) { mutableStateListOf<ContentCardUi>().apply { addAll(cards) } }
+
+    fun resetOrder() {
+        orderedCards.clear(); orderedCards.addAll(cards)
+    }
+
     Dialog(
-        properties = DialogProperties(usePlatformDefaultWidth = false), onDismissRequest = onDismiss
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        onDismissRequest = onDismiss
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column {
@@ -300,8 +383,8 @@ private fun ListDetailDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Exit",
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(32.dp)
                         )
@@ -326,15 +409,54 @@ private fun ListDetailDialog(
                             .padding(end = 10.dp)
                             .size(52.dp)
                             .clip(CircleShape)
-                            .clickable { editMode = !editMode },
+                            .clickable { expanded = true },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = "Edit",
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "Menu",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(32.dp)
                         )
+
+                        DropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false },
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(16.dp),
+                            border = BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.surfaceContainer
+                            )
+                        ) {
+                            DropdownMenuItem(
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.Share,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.surfaceContainer
+                                    )
+                                },
+                                text = { Text("Share") },
+                                onClick = { expanded = false }
+                            )
+                            if (canDelete) { // don't show if the list_id is 0 or 1
+                                DropdownMenuItem(
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Default.Delete,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.surfaceContainer
+                                        )
+                                    },
+                                    text = { Text("Erase") },
+                                    onClick = {
+                                        expanded = false
+                                        showDeleteConfirm = true
+                                    }
+                                )
+                            }
+                        }
                     }
 
                     HorizontalDivider(
@@ -344,101 +466,107 @@ private fun ListDetailDialog(
                     )
                 }
 
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
-                    contentPadding = PaddingValues(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    items(cards, key = { "${it.mediaType}-${it.id}" }) { card ->
-                        ContentCard(content = card,
-                            orientation = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            onClick = { ui ->
-                                onDismiss() // Close before exit
-                                navController.navigate(
-                                    when (ui.mediaType) {
-                                        MediaType.Film -> "film/${ui.id}"
-                                        MediaType.TvShow -> "show/${ui.id}"
+                val gridState = rememberLazyGridState()
+                val reorderState = rememberReorderableLazyGridState(gridState) { from, to ->
+                    orderedCards.add(to.index, orderedCards.removeAt(from.index))
+                }
+
+                Box(modifier = Modifier.weight(1f)) {
+
+                    LazyVerticalGrid(
+                        state = gridState,
+                        columns = GridCells.Fixed(1),
+                        contentPadding = PaddingValues(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(orderedCards, key = { "${it.mediaType}-${it.id}" }) { card ->
+                            ReorderableItem(
+                                reorderState, key = "${card.mediaType}-${card.id}"
+                            ) { isDragging ->
+                                val elevation by animateDpAsState(
+                                    if (isDragging) 8.dp else 0.dp, label = "drag"
+                                )
+                                ContentCard(content = card,
+                                    orientation = false,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .shadow(elevation, RoundedCornerShape(12.dp))
+                                        .longPressDraggableHandle(enabled = editMode),
+                                    onClick = { ui ->
+                                        if (!editMode) { // don't navigate while editing
+                                            onDismiss() // close before going somewhere else
+                                            navController.navigate(
+                                                when (ui.mediaType) {
+                                                    MediaType.Film -> "film/${ui.id}"
+                                                    MediaType.TvShow -> "show/${ui.id}"
+                                                }
+                                            )
+                                        }
                                     }
                                 )
-                            })
+                            }
+                        }
                     }
-                }
 
-                if (editMode) {
-                    Row(
+                    FloatingActionButton( // Enables Edit Mode (move to the left)
+                        onClick = {
+                            if (editMode) {
+                                onSave(orderedCards.toList()) // keep the new order
+                            }
+                            editMode = !editMode
+                        },
+                        containerColor = if (editMode) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.primary,
+                        contentColor = if (editMode) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            .align(Alignment.BottomEnd)
+                            .padding(16.dp)
+                            .border(
+                                1.dp,
+                                if (editMode) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.primaryContainer,
+                                RoundedCornerShape(12.dp)
+                            )
                     ) {
-                        Button(
-                            onClick = {
-                                onSave()
-                                editMode = false
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
-                        ) {
-                            Text("Save")
-                        }
+                        Icon(
+                            imageVector = if (editMode) Icons.Filled.Check else Icons.Filled.Edit,
+                            contentDescription = if (editMode) "Exit edit mode" else "Enter edit mode"
+                        )
+                    }
 
-                        if (canDelete) {
-                            Button(
-                                onClick = { showDeleteConfirm = true },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary
-                                ),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
-                            ) { Text("Delete list") }
-                        }
+                    if (showDeleteConfirm) {
+                        AlertDialog(onDismissRequest = { showDeleteConfirm = false },
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                            textContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                            title = { Text("Delete \"$title\"?") },
+                            text = { Text("The list and all of its items will be removed. This can't be undone.") },
+                            confirmButton = {
+                                TextButton(
+                                    onClick = {
+                                        showDeleteConfirm = false
+                                        onDelete()
+                                    }, colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    ), border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+                                ) { Text("Delete") }
+                            },
+                            dismissButton = {
+                                TextButton(
+                                    onClick = { showDeleteConfirm = false },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+                                ) { Text("Cancel") }
+                            }
+                        )
                     }
                 }
-            }
-
-            if (showDeleteConfirm) {
-                AlertDialog(
-                    onDismissRequest = { showDeleteConfirm = false },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    textContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
-                    title = { Text("Delete \"$title\"?") },
-                    text = { Text("The list and all of its items will be removed. This can't be undone.") },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                showDeleteConfirm = false
-                                onDelete()
-                            }, colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        ) { Text("Delete") }
-                    },
-                    dismissButton = {
-                        TextButton(
-                            onClick = { showDeleteConfirm = false },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        ) { Text("Cancel") }
-                    }
-                )
             }
         }
     }

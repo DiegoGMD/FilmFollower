@@ -432,6 +432,56 @@ fun changePositionContentListItem(
     return 1
 }
 
+fun saveContentListOrder(context: Context, listId: Int, order: List<Pair<Int, Int>>): Boolean {
+    val db = FilmFillowerDatabase(context).writableDatabase
+    var ok = false
+    try {
+        db.beginTransaction()
+        try {
+            // 1. Current rows of the list, in their current order
+            val current = mutableListOf<Pair<Int, Int>>()
+            db.rawQuery(
+                "SELECT COALESCE(film_id, 0), COALESCE(show_id, 0) " +
+                    "FROM ListItem WHERE list_id = ? ORDER BY position",
+                arrayOf(listId.toString())
+            ).use { c ->
+                while (c.moveToNext()) current.add(c.getInt(0) to c.getInt(1))
+            }
+
+            // 2. Requested order first. Any row the UI didn't send
+            // keeps its relative order at the end.
+            val requested = order.filter { it in current }.distinct()
+            val finalOrder = requested + current.filter { it !in requested }
+
+            // 3. Park every row on a unique negative position, so nothing collides
+            finalOrder.forEachIndexed { index, (filmId, showId) ->
+                db.execSQL(
+                    "UPDATE ListItem SET position = ? WHERE list_id = ? " +
+                        "AND COALESCE(film_id, 0) = ? AND COALESCE(show_id, 0) = ?",
+                    arrayOf<Any>(-index - 1, listId, filmId, showId)
+                )
+            }
+
+            // 4. Flip to the final 0..n-1 positions (-1 -> 0, -2 -> 1, ...)
+            db.execSQL(
+                "UPDATE ListItem SET position = -position - 1 WHERE list_id = ? AND position < 0",
+                arrayOf<Any>(listId)
+            )
+
+            db.setTransactionSuccessful()
+            ok = true
+        } finally {
+            db.endTransaction()
+        }
+        Log.d("Database", "Order saved for list $listId")
+    } catch (e: Exception) {
+        Log.e("Database", "Error saving list order", e)
+    } finally {
+        db.close()
+    }
+    return ok
+}
+
 fun getContentListItemCount(context: Context, listId: Int): Int? {
     val dbHelper = FilmFillowerDatabase(context)
     val db = dbHelper.readableDatabase

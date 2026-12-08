@@ -187,7 +187,7 @@ private fun VerticalContentCard(
 ) {
     Card(
         onClick = { onClick(content) },
-        modifier = modifier.width(100.dp)/*.wrapContentHeight()*/,
+        modifier = modifier.width(100.dp),
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer)
     ) {
@@ -260,7 +260,7 @@ private fun HorizontalContentCard(
             Poster(content = content, modifier = Modifier.size(100.dp))
             VerticalDivider(color = MaterialTheme.colorScheme.onPrimary, thickness = 1.dp)
             Column(
-                modifier = modifier
+                modifier = Modifier
                     .weight(1f)
                     .padding(10.dp)
             ) {
