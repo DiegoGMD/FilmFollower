@@ -70,11 +70,14 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.model.ContentList
 import com.diegogmd.filmfollower.model.eraseContentList
+import com.diegogmd.filmfollower.model.eraseContentListItem
 import com.diegogmd.filmfollower.model.getAllContentList
 import com.diegogmd.filmfollower.model.getAllContentListData
 import com.diegogmd.filmfollower.model.saveContentListOrder
+import com.diegogmd.filmfollower.ui.components.CardAction
 import com.diegogmd.filmfollower.ui.components.CarouselCard
 import com.diegogmd.filmfollower.ui.components.ContentCard
 import com.diegogmd.filmfollower.ui.components.ContentCardUi
@@ -147,14 +150,25 @@ fun ListsScreen(modifier: Modifier, navController: NavHostController) {
                 canDelete = listId != null && listId > 1,
                 onSave = { newOrder ->
                     if (listId != null) {
+                        val kept = newOrder.map { it.mediaType to it.id }.toSet()
+                        val removed = cards.filter { (it.mediaType to it.id) !in kept }
+
+                        var allDeleted = true
+                        removed.forEach { ui ->
+                            val filmId = if (ui.mediaType == MediaType.Film) ui.id else 0
+                            val showId = if (ui.mediaType == MediaType.TvShow) ui.id else 0
+                            if (eraseContentListItem(context, listId, filmId, showId) != 1) allDeleted = false
+                        }
+
                         val ok = saveContentListOrder(
                             context, listId,
                             newOrder.map { ui ->
                                 if (ui.mediaType == MediaType.Film) ui.id to 0 else 0 to ui.id
                             }
                         )
-                        if (ok) refreshTick++
-                        else Toast.makeText(context, "Couldn't save the new order", Toast.LENGTH_SHORT).show()
+
+                        if (ok && allDeleted) refreshTick++
+                        else Toast.makeText(context, "Couldn't save the changes", Toast.LENGTH_SHORT).show()
                     }
                 },
                 onDelete = {
@@ -487,8 +501,19 @@ private fun ListDetailDialog(
                                 val elevation by animateDpAsState(
                                     if (isDragging) 8.dp else 0.dp, label = "drag"
                                 )
+
+                                val removeAction = CardAction(
+                                    active = true,
+                                    activeIcon = R.drawable.ic_delete_24px,
+                                    inactiveIcon = R.drawable.ic_delete_24px,
+                                    activeDescription = "Remove from list",
+                                    inactiveDescription = "Remove from list",
+                                    onClick = { orderedCards.remove(card) }
+                                )
+
                                 ContentCard(content = card,
                                     orientation = false,
+                                    action = if (editMode) removeAction else null,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .shadow(elevation, RoundedCornerShape(12.dp))
