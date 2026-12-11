@@ -66,6 +66,7 @@ import com.diegogmd.filmfollower.model.getFilm
 import com.diegogmd.filmfollower.model.getTvShow
 import com.diegogmd.filmfollower.model.isFilmStatus
 import com.diegogmd.filmfollower.model.isTvShowStatus
+import com.diegogmd.filmfollower.model.responses.CastMember
 import com.diegogmd.filmfollower.model.responses.toLocalDateOrNull
 import com.diegogmd.filmfollower.model.setEpisodeUnwatched
 import com.diegogmd.filmfollower.model.setEpisodeWatched
@@ -101,8 +102,13 @@ enum class CardType { NONE, SEEN_TOGGLE, WATCHLIST_TOGGLE }
 
 private const val TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w342"
 
+private const val TMDB_PROFILE_BASE = "https://image.tmdb.org/t/p/h632"
+
 private fun tmdbPosterUrl(path: String?): String? =
     path?.takeIf { it.isNotBlank() }?.let { TMDB_POSTER_BASE + it }
+
+private fun tmdbProfileUrl(path: String?): String? =
+    path?.takeIf { it.isNotBlank() }?.let { TMDB_PROFILE_BASE + it }
 
 private fun LocalDate.orNullIfPlaceholder(): LocalDate? = takeUnless { it.year >= 9999 }
 
@@ -209,6 +215,7 @@ private fun VerticalContentCard(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
+                    minLines = 2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -298,7 +305,7 @@ private fun Poster(
 
 @Composable
 private fun Poster(
-    content: String, contentDescription: String, modifier: Modifier
+    content: String?, contentDescription: String, modifier: Modifier
 ) {
     AsyncImage(
         model = content,
@@ -844,6 +851,57 @@ fun CarouselCard(
                             }
                             navController.navigate(route)
                         }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CastCard(
+    content: CastMember,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {} // Open wikipedia or so about the cast member
+) {
+    Card(
+        modifier = modifier.width(100.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer),
+        onClick = { onClick() },
+    ) {
+        Column {
+            Poster(
+                content = tmdbProfileUrl(content.photoUrl) ?: "",
+                contentDescription = "${content.name} (photo)",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(2f / 3f)
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.onPrimary, thickness = 1.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = content.name,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    minLines = 2,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                if (content.role.isNotBlank() || content.role.isNotEmpty()) {
+                    Text(
+                        text = content.role,
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

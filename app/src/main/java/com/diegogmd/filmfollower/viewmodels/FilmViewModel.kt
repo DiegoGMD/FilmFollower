@@ -11,6 +11,8 @@ import com.diegogmd.filmfollower.model.Film
 import com.diegogmd.filmfollower.model.responses.MultiSearchResult
 import com.diegogmd.filmfollower.model.getFilm
 import com.diegogmd.filmfollower.model.getFilmGenreNames
+import com.diegogmd.filmfollower.model.responses.CastMember
+import com.diegogmd.filmfollower.model.responses.toCastMember
 import com.diegogmd.filmfollower.model.syncFilm
 import com.diegogmd.filmfollower.util.isOnline
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +35,9 @@ class FilmViewModel(private val repository: SearchRepository) : ViewModel() {
 
     private val _trailerKey = MutableStateFlow<String?>(null)
     val trailerKey = _trailerKey.asStateFlow()
+
+    private val _cast = MutableStateFlow<List<CastMember>>(emptyList())
+    val cast: StateFlow<List<CastMember>> = _cast.asStateFlow()
 
     private val _recommendations = MutableStateFlow<List<MultiSearchResult>>(emptyList())
     val recommendations: StateFlow<List<MultiSearchResult>> = _recommendations.asStateFlow()
@@ -96,6 +101,22 @@ class FilmViewModel(private val repository: SearchRepository) : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 null // offline / API error: button stays disabled
+            }
+        }
+    }
+
+    fun loadCast(filmId: Int) {
+        viewModelScope.launch {
+            _cast.value = emptyList() // don't show the previous film's cast
+            _cast.value = try {
+                repository.getFilmCast(filmId).cast
+                    .sortedBy { it.order }
+                    .take(15)
+                    .map { it.toCastMember() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList() // offline / API error: section stays hidden
             }
         }
     }

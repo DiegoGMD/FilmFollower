@@ -17,6 +17,8 @@ import com.diegogmd.filmfollower.model.getSeason
 import com.diegogmd.filmfollower.model.getTvShow
 import com.diegogmd.filmfollower.model.getTvShowGenreNames
 import com.diegogmd.filmfollower.model.insertSeasons
+import com.diegogmd.filmfollower.model.responses.CastMember
+import com.diegogmd.filmfollower.model.responses.toCastMember
 import com.diegogmd.filmfollower.model.setEpisodeUnwatched
 import com.diegogmd.filmfollower.model.setEpisodeWatched
 import com.diegogmd.filmfollower.model.setTvShowStatus
@@ -57,6 +59,9 @@ class TvShowViewModel(private val repository: SearchRepository) : ViewModel() {
 
     private val _trailerKey = MutableStateFlow<String?>(null)
     val trailerKey = _trailerKey.asStateFlow()
+
+    private val _cast = MutableStateFlow<List<CastMember>>(emptyList())
+    val cast: StateFlow<List<CastMember>> = _cast.asStateFlow()
 
     private val _recommendations = MutableStateFlow<List<MultiSearchResult>>(emptyList())
     val recommendations: StateFlow<List<MultiSearchResult>> = _recommendations.asStateFlow()
@@ -241,6 +246,23 @@ class TvShowViewModel(private val repository: SearchRepository) : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 null // offline / API Error: button stays disabled
+            }
+        }
+    }
+
+    fun loadCast(showId: Int) {
+        viewModelScope.launch {
+            _cast.value = emptyList()
+            _cast.value = try {
+                repository.getTvShowCast(showId).cast
+                    .sortedBy { it.order }
+                    .distinctBy { it.id }
+                    .take(30)
+                    .map { it.toCastMember() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
             }
         }
     }

@@ -108,6 +108,7 @@ import com.diegogmd.filmfollower.model.isFavouriteFilm
 import com.diegogmd.filmfollower.model.isFavouriteTvShow
 import com.diegogmd.filmfollower.model.isFilmStatus
 import com.diegogmd.filmfollower.model.isTvShowStatus
+import com.diegogmd.filmfollower.model.responses.CastMember
 import com.diegogmd.filmfollower.model.setFavouriteFilm
 import com.diegogmd.filmfollower.model.setFavouriteTvShow
 import com.diegogmd.filmfollower.model.setFilmStatus
@@ -115,6 +116,7 @@ import com.diegogmd.filmfollower.model.setTvShowStatus
 import com.diegogmd.filmfollower.model.unsetFavouriteFilm
 import com.diegogmd.filmfollower.model.unsetFavouriteTvShow
 import com.diegogmd.filmfollower.ui.components.CardActionButton
+import com.diegogmd.filmfollower.ui.components.CastCard
 import com.diegogmd.filmfollower.ui.components.ContentCard
 import com.diegogmd.filmfollower.ui.components.EpisodeContentCard
 import com.diegogmd.filmfollower.ui.components.MediaType
@@ -136,6 +138,15 @@ private fun openTrailer(context: Context, key: String) {
         context.startActivity(app) // YouTube app if installed
     } catch (e: ActivityNotFoundException) {
         context.startActivity(web) // otherwise browser
+    }
+}
+
+private fun openCastMember(context: Context, personId: Int) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.themoviedb.org/person/$personId"))
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, "No browser available", Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -170,6 +181,7 @@ fun ContentScreenFilm(
 
     LaunchedEffect(filmId) {
         viewModel.loadFilm(context, filmId)
+        viewModel.loadCast(filmId)
         viewModel.loadRecommendations(filmId)
     }
 
@@ -193,6 +205,7 @@ fun ContentScreenTvShow(
 
     LaunchedEffect(showId) {
         viewModel.loadTvShow(context, showId)
+        viewModel.loadCast(showId)
         viewModel.loadRecommendations(showId)
         viewModel.loadSeasons(context, showId)
     }
@@ -216,6 +229,7 @@ private fun FilmContentUI(
 ) {
     val context = LocalContext.current
     val genres by viewModel.genres.collectAsState()
+    val cast by viewModel.cast.collectAsState()
     val recommendations by viewModel.recommendations.collectAsState()
     var watchlisted by remember(film.filmId) { mutableStateOf(getFilm(context, film.filmId) != null) }
     var seen by remember(film.filmId) { mutableStateOf(isFilmStatus(context, film.filmId, "seen")) }
@@ -247,6 +261,7 @@ private fun FilmContentUI(
             modifier = Modifier.weight(1f),
             genres = genres,
             overview = film.overview,
+            cast = cast,
             recommendations = recommendations,
             navController = navController,
             buttonArea = {
@@ -331,6 +346,7 @@ private fun TvShowContentUI(
 ) {
     val context = LocalContext.current
     val genres by viewModel.genres.collectAsState()
+    val cast by viewModel.cast.collectAsState()
     val recommendations by viewModel.recommendations.collectAsState()
     val seasons by viewModel.seasons.collectAsState()
     val isLoadingSeasons by viewModel.isLoadingSeasons.collectAsState()
@@ -405,11 +421,12 @@ private fun TvShowContentUI(
 
         when (selectedTab) {
             0 -> ContentBody(
-                modifier = Modifier.weight(1f),
                 genres = genres,
                 overview = tvShow.overview,
+                cast = cast,
                 recommendations = recommendations,
                 navController = navController,
+                modifier = Modifier.weight(1f),
                 buttonArea = {
                     ButtonArea(seen = seen,
                         favourite = favourite,
@@ -828,6 +845,7 @@ private fun SectionCard(
 private fun ContentBody(
     genres: List<String>,
     overview: String,
+    cast: List<CastMember>,
     recommendations: List<MultiSearchResult>,
     navController: NavHostController,
     modifier: Modifier = Modifier,
@@ -859,6 +877,14 @@ private fun ContentBody(
                         text = overview,
                         modifier = Modifier.padding(horizontal = 20.dp)
                     )
+                }
+            }
+        }
+
+        if (cast.isNotEmpty()) {
+            item {
+                SectionCard("Cast") {
+                    ContentCarousel(cast)
                 }
             }
         }
@@ -905,6 +931,54 @@ private fun ActionIconButton(
 }
 
 @Composable
+private fun CastCarousel(cast: List<CastMember>) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+    ) {
+        items(cast) { member ->
+            Column(
+                modifier = Modifier.width(96.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                AsyncImage(
+                    model = member.photoUrl?.let { "https://image.tmdb.org/t/p/w185$it" },
+                    contentDescription = member.name,
+                    contentScale = ContentScale.Crop,
+                    placeholder = painterResource(MaterialTheme.placeholders.poster),
+                    error = painterResource(MaterialTheme.placeholders.poster),
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(CircleShape)
+                )
+                Text(
+                    text = member.name,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                if (member.role.isNotBlank()) {
+                    Text(
+                        text = member.role,
+                        fontSize = 11.sp,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ContentCarousel(
     content: List<MultiSearchResult>,
     navController: NavHostController,
@@ -931,6 +1005,29 @@ private fun ContentCarousel(
                     }
                     navController.navigate(route)
                 }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ContentCarousel( content: List<CastMember> ) {
+    val context = LocalContext.current
+    val listState = rememberLazyListState()
+
+    LazyRow(
+        state = listState,
+        flingBehavior = rememberSnapFlingBehavior(lazyListState = listState),
+        contentPadding = PaddingValues(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+    ) {
+        items(content, key = { it.id }) { member ->
+            CastCard(
+                content = member,
+                onClick = { openCastMember(context, member.id) }
             )
         }
     }

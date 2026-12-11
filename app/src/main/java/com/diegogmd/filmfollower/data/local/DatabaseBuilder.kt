@@ -46,7 +46,8 @@ class FilmFillowerDatabase(context: Context) :
                 watch_status TEXT NOT NULL DEFAULT 'watchlist' CHECK (watch_status IN ('watchlist','seen','archived')),
                 watched_date TEXT,
                 times_watched INTEGER NOT NULL DEFAULT 0,
-                added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                release_notified INTEGER NOT NULL DEFAULT 0
             );
         """.trimIndent()
 
@@ -81,7 +82,8 @@ class FilmFillowerDatabase(context: Context) :
                 tmdb_last_synced TIMESTAMP,
                 watch_status TEXT NOT NULL DEFAULT 'watchlist' CHECK (watch_status IN ('watchlist','watching','completed','archived')),
                 rating REAL CHECK (rating BETWEEN 0 AND 10),
-                added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                last_notified_episode TEXT
             );
         """.trimIndent()
 

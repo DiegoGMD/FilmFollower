@@ -38,7 +38,8 @@ data class FilmDetailsResponse(
     val vote_average: Double,
     val poster_path: String? = null,
     val status: String,
-    val genres: List<GenreDetailsResponse>? = null
+    val genres: List<GenreDetailsResponse>? = null,
+    val release_notified: Int = 0
 ) {
     fun toFilm(): Film {
         return Film(
@@ -77,7 +78,8 @@ data class TvShowDetailsResponse(
     var poster_path:  String? = null,
     var status: String = "",
     val genres: List<GenreDetailsResponse>? = null,
-    val seasons: List<SeasonSummaryResponse>? = null
+    val seasons: List<SeasonSummaryResponse>? = null,
+    val last_episode_to_air: EpisodeBriefResponse? = null
 ) {
     fun toTvShow(): TvShow {
         return TvShow(
@@ -140,7 +142,7 @@ data class EpisodeDetailsResponse(
     val name: String? = null,
     val overview: String? = null,
     val air_date: String? = null,
-    val runtime:Int? = null
+    val runtime:Int? = null,
 ) {
     fun toEpisode(showId: Int, seasonNumber: Int) = Episode(
         showId = showId,
@@ -153,6 +155,13 @@ data class EpisodeDetailsResponse(
         runtime = runtime
     )
 }
+
+data class EpisodeBriefResponse(
+    val season_number: Int,
+    val episode_number: Int,
+    val name: String? = null,
+    val air_date: String? = null
+)
 
 data class GenreDetailsResponse(
     val id: Int,

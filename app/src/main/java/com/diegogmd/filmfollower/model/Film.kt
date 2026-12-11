@@ -154,7 +154,7 @@ private fun Cursor.toFilm() = Film(
     watchStatus = getString(getColumnIndexOrThrow("watch_status")),
     watchedDate = getString(getColumnIndexOrThrow("watched_date")).toLocalDateOrNull(),
     timesWatched = getInt(getColumnIndexOrThrow("times_watched")),
-    addedAt = getString(getColumnIndexOrThrow("added_at")).toLocalDateOrPlaceholder()
+    addedAt = getString(getColumnIndexOrThrow("added_at")).toLocalDateOrPlaceholder(),
 )
 
 fun getFilm(context: Context, filmId: Int): Film? {
@@ -195,7 +195,7 @@ fun getFilm(context: Context, filmId: Int): Film? {
                 watchStatus = cursor.getString(cursor.getColumnIndexOrThrow("watch_status")),
                 watchedDate = dateStr3?.let { LocalDate.parse(it) },
                 timesWatched = cursor.getInt(cursor.getColumnIndexOrThrow("times_watched")),
-                addedAt = LocalDate.parse(dateStr4)
+                addedAt = LocalDate.parse(dateStr4),
             )
         }
         cursor.close()
@@ -284,7 +284,7 @@ fun getAllFilmStatus(context: Context, status: String, released: Int? = null): L
                 watchStatus = cursor.getString(cursor.getColumnIndexOrThrow("watch_status")),
                 watchedDate = dateStr3?.let { LocalDate.parse(it) },
                 timesWatched = cursor.getInt(cursor.getColumnIndexOrThrow("times_watched")),
-                addedAt = LocalDate.parse(dateStr4)
+                addedAt = LocalDate.parse(dateStr4),
             )
 
             theFilms.add(film)
@@ -400,7 +400,7 @@ fun getAllFavouriteFilms(context: Context): List<Film>? {
                     watchStatus = cursor.getString(cursor.getColumnIndexOrThrow("watch_status")),
                     watchedDate = dateStr3?.let { LocalDate.parse(it) },
                     timesWatched = cursor.getInt(cursor.getColumnIndexOrThrow("times_watched")),
-                    addedAt = LocalDate.parse(dateStr4)
+                    addedAt = LocalDate.parse(dateStr4),
                 )
 
                 theFilms.add(film)

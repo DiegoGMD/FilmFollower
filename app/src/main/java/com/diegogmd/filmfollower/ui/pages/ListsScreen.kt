@@ -490,7 +490,6 @@ private fun ListDetailDialog(
                     LazyVerticalGrid(
                         state = gridState,
                         columns = GridCells.Fixed(1),
-                        contentPadding = PaddingValues(12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {

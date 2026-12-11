@@ -5,10 +5,8 @@ import com.diegogmd.filmfollower.model.Film
 import com.diegogmd.filmfollower.data.local.remote.TmdbApiService
 import com.diegogmd.filmfollower.model.Episode
 import com.diegogmd.filmfollower.model.Season
-import com.diegogmd.filmfollower.model.responses.MultiSearchResponse
 import com.diegogmd.filmfollower.model.TvShow
 import com.diegogmd.filmfollower.model.responses.CreditsResponse
-import com.diegogmd.filmfollower.model.responses.SeasonDetailsResponse
 import com.diegogmd.filmfollower.model.responses.bestTrailer
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope

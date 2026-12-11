@@ -40,12 +40,14 @@ android {
 }
 
 dependencies {
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     implementation("com.jakewharton.threetenabp:threetenabp:1.4.6")
     implementation("io.coil-kt:coil-compose:2.6.0")
-    implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("sh.calvin.reorderable:reorderable:3.1.0")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

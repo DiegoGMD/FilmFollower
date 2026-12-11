@@ -1,5 +1,6 @@
 package com.diegogmd.filmfollower.ui.pages
 
+import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,12 +27,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.SecureStorage
 import com.diegogmd.filmfollower.model.getAllFavouriteFilms
 import com.diegogmd.filmfollower.model.getAllFavouriteTvShows
@@ -47,6 +51,10 @@ import com.diegogmd.filmfollower.model.getAllTvShowStatus
 import com.diegogmd.filmfollower.ui.components.CarouselCard
 import com.diegogmd.filmfollower.ui.components.toCardUi
 import com.diegogmd.filmfollower.ui.theme.FilmTypography
+import com.diegogmd.filmfollower.util.NotificationPrefs
+import com.diegogmd.filmfollower.util.ReleaseCheckWorker
+import com.diegogmd.filmfollower.util.debugTestEpisodeNotifications
+import com.diegogmd.filmfollower.util.debugTestFilmNotifications
 
 @Composable
 fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
@@ -64,7 +72,7 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
         remember(refreshTick) { getAllTvShowStatus(context, "completed")?.map { it.toCardUi() } }
 
     Column {
-        SecureStorage.getUsername(context)?.let { ProfileHeader(it, navController) }
+        SecureStorage.getUsername(context)?.let { ProfileHeader(it, navController, context) }
 
         LazyColumn(modifier = Modifier.weight(1f)) {
             // TODO:
@@ -185,9 +193,12 @@ fun NavigationCard(
 
 @Composable
 private fun ProfileHeader(
-    username: String, navController: NavHostController
-
+    username: String,
+    navController: NavHostController,
+    context: Context,
 ) {
+    var notificationsOn by remember { mutableStateOf(NotificationPrefs.isEnabled(context)) }
+
     val titleSize = when {
         username.length > 40 -> 22.sp
         username.length > 25 -> 26.sp
@@ -200,6 +211,35 @@ private fun ProfileHeader(
             .height(72.dp)
             .background(MaterialTheme.colorScheme.onSurface)
     ) {
+        // TODO: How do i make notifications for when a film/tv series' episode come out?
+        // The notifications should be active by default
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = 10.dp)
+                .size(52.dp)
+                .clip(CircleShape)
+                .clickable {
+                    notificationsOn = !notificationsOn
+                    NotificationPrefs.setEnabled(context, notificationsOn)
+                    if (notificationsOn) {
+                        ReleaseCheckWorker.schedule(context)
+                        debugTestFilmNotifications(context, filmId = 11)
+                    } else {
+                        ReleaseCheckWorker.cancel(context)
+                        debugTestEpisodeNotifications(context, showId = 31911)
+                    }
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_notification_24px),
+                contentDescription = "Notifications",
+                tint = if (notificationsOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+
         Text(
             text = username,
             fontSize = titleSize,
