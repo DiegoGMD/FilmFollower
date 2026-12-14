@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.SecureStorage
+import com.diegogmd.filmfollower.data.local.FilmFillowerDatabase
 import com.diegogmd.filmfollower.ui.theme.DarkCoffee
 import com.diegogmd.filmfollower.ui.theme.FilmTypography
 import com.diegogmd.filmfollower.ui.theme.LightCaramel
@@ -179,9 +180,9 @@ fun StartScreen(modifier: Modifier, navController: NavHostController) {
                 setApiReadAccessTokenError(!validKey)
 
                 if (validUser && validKey) {
-                    SecureStorage.saveCredentials(
-                        context, username.trim(), apiReadAccessToken.trim()
-                    )
+                    val cleanUser = username.trim()
+                    SecureStorage.saveCredentials(context, cleanUser, apiReadAccessToken.trim())
+                    FilmFillowerDatabase.getInstance(context).updateFavouritesAuthor(cleanUser)
                     navController.navigate("Main") { popUpTo("Start") { inclusive = true } }
                 }
             },

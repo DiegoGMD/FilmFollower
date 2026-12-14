@@ -80,8 +80,7 @@ class TvShow (
     }
 
     fun updateFromTmdb(context: Context) {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
         try {
             val values = ContentValues().apply {
                 put("show_id", showId)
@@ -219,8 +218,7 @@ private fun Cursor.toTvShow() = TvShow(
 )
 
 fun getTvShow(context: Context, showId: Int): TvShow? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     var theTvShow: TvShow? = null
 
     if (showId == 0) {
@@ -307,8 +305,7 @@ fun isTvShowStatus(context: Context, id: Int, status: String): Boolean =
 
 @SuppressLint("ViewModelConstructorInComposable")
 fun setTvShowStatus(context: Context, id: Int, status: String) {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.writableDatabase
+    val db = FilmFillowerDatabase(context).writableDatabase
     val today = LocalDate.now()
     // TODO:
 
@@ -372,8 +369,7 @@ suspend fun syncTvShow(
 }
 
 fun isFavouriteTvShow(context: Context, showId: Int): Boolean {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     var isFavourite = false
 
     val query = """
@@ -406,8 +402,7 @@ fun unsetFavouriteTvShow(context: Context, showId: Int): Boolean {
 }
 
 fun getAllFavouriteTvShows(context: Context): List<TvShow>? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     val theTvShows = mutableListOf<TvShow>()
 
     val query = """

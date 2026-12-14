@@ -4,6 +4,8 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import com.diegogmd.filmfollower.App.Companion.appContext
+import com.diegogmd.filmfollower.SecureStorage
 
 class FilmFillowerDatabase(context: Context) :
     SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
@@ -132,6 +134,7 @@ class FilmFillowerDatabase(context: Context) :
             CREATE TABLE List (
                 list_id INTEGER NOT NULL,
                 name TEXT NOT NULL UNIQUE,
+                author TEXT NOT NULL,
                 PRIMARY KEY (list_id)
             );
         """.trimIndent()
@@ -208,6 +211,8 @@ class FilmFillowerDatabase(context: Context) :
     }
 
     fun favouritesList(db: SQLiteDatabase) {
+        val username = SecureStorage.getUsername(appContext) ?: ""
+
         val favouriteLists = mapOf(
             0 to "Favourite Films",
             1 to "Favourite Tv Shows",
@@ -216,9 +221,17 @@ class FilmFillowerDatabase(context: Context) :
             val values = ContentValues().apply {
                 put("list_id", listId)
                 put("name", name)
+                put("author", username)
             }
             db.insertWithOnConflict("List", null, values, SQLiteDatabase.CONFLICT_IGNORE)
         }
+    }
+
+    fun updateFavouritesAuthor(username: String) {
+        writableDatabase.execSQL(
+            "UPDATE List SET author = ? WHERE list_id IN (0, 1)",
+            arrayOf(username)
+        )
     }
 
     override fun onUpgrade(db: SQLiteDatabase?, oldVersion: Int, newVersion: Int) {

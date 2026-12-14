@@ -34,8 +34,7 @@ class Film(
 ) {
     @SuppressLint("DefaultLocale")
     fun insertNewFilm(context: Context): Boolean {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
         var ok = false
 
         try {
@@ -158,8 +157,7 @@ private fun Cursor.toFilm() = Film(
 )
 
 fun getFilm(context: Context, filmId: Int): Film? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     var theFilm: Film? = null
 
     if (filmId == 0) {
@@ -215,8 +213,7 @@ fun eraseFilm(context: Context, filmId: Int): Int? {
         Log.e("Database", "Error getting film")
         return null
     } else {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
 
         try {
             db.execSQL(
@@ -239,8 +236,7 @@ fun getFilmStatus(context: Context, id: Int): String? {
 }
 
 fun getAllFilmStatus(context: Context, status: String, released: Int? = null): List<Film>? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     val theFilms = mutableListOf<Film>()
 
     var query: String? = null
@@ -299,8 +295,7 @@ fun isFilmStatus(context: Context, id: Int, status: String): Boolean =
 
 @SuppressLint("ViewModelConstructorInComposable")
 fun setFilmStatus(context: Context, id: Int, status: String) {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.writableDatabase
+    val db = FilmFillowerDatabase(context).writableDatabase
 
     try {
         db.execSQL(
@@ -333,8 +328,7 @@ suspend fun syncFilm(
 }
 
 fun isFavouriteFilm(context: Context, filmId: Int): Boolean {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     var isFavourite = false
 
     val query = """
@@ -367,8 +361,7 @@ fun unsetFavouriteFilm(context: Context, filmId: Int): Boolean {
 }
 
 fun getAllFavouriteFilms(context: Context): List<Film>? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     val theFilms = mutableListOf<Film>()
 
     val query = """

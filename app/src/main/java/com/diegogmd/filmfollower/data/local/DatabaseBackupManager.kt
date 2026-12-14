@@ -70,6 +70,71 @@ class DatabaseBackupManager(private val context: Context) {
             return false
         }
     }
+
+    fun exportTablesToShareFile(tables: List<String>, fileName: String): File? {
+        val dir = File(context.cacheDir, "shared").apply { mkdirs() }
+        dir.listFiles()?.forEach { it.delete() } // drop previous exports
+        val out = File(dir, fileName)
+        return try {
+            copyTables(out, tables)
+            Log.d("DatabaseBackup", "Tables exported to ${out.path}")
+            out
+        } catch (e: Exception) {
+            Log.e("DatabaseBackup", "Table export failed", e)
+            out.delete()
+            null
+        }
+    }
+
+    private fun copyTables(dest: File, tables: List<String>) {
+        val db = FilmFillowerDatabase.getInstance(context).writableDatabase
+
+        // Read the original schema (tables + their indexes)
+        val inList = tables.joinToString(",") { "'${it.replace("'", "''")}'" }
+        val createTables = mutableMapOf<String, String>()
+        val createIndexes = mutableListOf<String>()
+        db.rawQuery(
+            "SELECT type, name, sql FROM sqlite_master " +
+                    "WHERE tbl_name IN ($inList) AND sql IS NOT NULL",
+            null
+        ).use { c ->
+            while (c.moveToNext()) {
+                val type = c.getString(0)
+                val name = c.getString(1)
+                val sql = c.getString(2)
+                if (type == "table") createTables[name] = sql
+                else if (type == "index") createIndexes += sql
+            }
+        }
+
+        // ATTACH can't run inside a transaction
+        db.setForeignKeyConstraintsEnabled(false)
+        db.execSQL("ATTACH DATABASE '${dest.absolutePath}' AS export_db")
+        try {
+            db.beginTransaction()
+            try {
+                tables.forEach { name ->
+                    val sql = createTables[name] ?: error("Table $name not found")
+                    db.execSQL(sql.replaceFirst("CREATE TABLE ", "CREATE TABLE export_db."))
+                }
+                tables.forEach { name ->
+                    db.execSQL("INSERT INTO export_db.`$name` SELECT * FROM main.`$name`")
+                }
+                createIndexes.forEach { sql ->
+                    db.execSQL(
+                        sql.replaceFirst("CREATE UNIQUE INDEX ", "CREATE UNIQUE INDEX export_db.")
+                            .replaceFirst("CREATE INDEX ", "CREATE INDEX export_db.")
+                    )
+                }
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+        } finally {
+            db.execSQL("DETACH DATABASE export_db")
+            db.setForeignKeyConstraintsEnabled(true)
+        }
+    }
 }
 
 private fun isValidBackup(file: File): Boolean {

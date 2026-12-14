@@ -24,8 +24,7 @@ class Season (
     val posterPath: String? = null,
 ) {
     fun insertNewSeason(context: Context): Boolean {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
         var ok = false
 
         try {
@@ -65,8 +64,7 @@ class Season (
     }
 
     fun updateFromTmdb(context: Context) {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
 
         try {
             val values = ContentValues().apply {
@@ -133,8 +131,7 @@ class Season (
 
 fun insertSeasons(context: Context, seasons: List<Season>): Boolean {
     if (seasons.isEmpty()) return true
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.writableDatabase
+    val db = FilmFillowerDatabase(context).writableDatabase
     var ok = false
 
     try {
@@ -166,8 +163,7 @@ private fun Cursor.toSeason() = Season(
 )
 
 fun getSeason(context: Context, showId: Int, seasonNumber: Int): Season? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     var theSeason: Season? = null
 
     if (showId == 0){
@@ -195,8 +191,7 @@ fun getSeason(context: Context, showId: Int, seasonNumber: Int): Season? {
 }
 
 fun getAllSeasons(context: Context, showId: Int): List<Season> {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     val seasons = mutableListOf<Season>()
 
     val query = """
@@ -224,8 +219,7 @@ fun eraseSeason(context: Context, showId: Int, seasonNumber: Int): Int? {
         Log.e("Database", "Error getting season")
         return null
     } else {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
 
         try {
             db.execSQL(
@@ -248,8 +242,7 @@ fun eraseSeason(context: Context, showId: Int, seasonNumber: Int): Int? {
 }
 
 fun eraseAllSeasons(context: Context, showId: Int): Int? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.writableDatabase
+    val db = FilmFillowerDatabase(context).writableDatabase
 
     val tvShow: TvShow? = getTvShow(context, showId)
     if (tvShow == null || showId == 0) {

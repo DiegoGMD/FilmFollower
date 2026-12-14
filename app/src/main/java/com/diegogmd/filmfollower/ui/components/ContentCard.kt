@@ -793,7 +793,7 @@ fun CarouselCard(
     itemCount: Int?,
     content: List<ContentCardUi?>,
     navController: NavHostController,
-    // onChanged: () -> Unit = {},
+    onChanged: () -> Unit = {},
     onClick: () -> Unit = {}
 ) {
     Card(

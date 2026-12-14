@@ -12,8 +12,7 @@ class Genre(
     val name:String
 ) {
     fun insertGenre(context: Context){
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
 
         try {
             val contentValues = ContentValues().apply {
@@ -30,8 +29,7 @@ class Genre(
     }
 
     fun eraseGenre(context: Context): Int {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
         var rowsAffected = 0
 
         try {
@@ -55,8 +53,7 @@ class Genre(
 }
 
 fun getGenre(context: Context, genreId: Int): Genre? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     var theGenre: Genre? = null
 
     if (genreId == 0) {
@@ -128,8 +125,7 @@ class FilmGenre(
     val genreId: Int
 ){
     fun insertFilmGenre(context: Context){
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
 
         try {
             val contentValues = ContentValues().apply {
@@ -146,8 +142,7 @@ class FilmGenre(
     }
 
     fun eraseFilmGenre(context: Context): Int {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
         var rowsAffected = 0
 
         try {
@@ -206,8 +201,7 @@ class TvShowGenre(
     val genreId: Int
 ){
     fun insertTvShowGenre(context: Context){
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
 
         try {
             val contentValues = ContentValues().apply {
@@ -224,8 +218,7 @@ class TvShowGenre(
     }
 
     fun eraseTvShowGenre(context: Context): Int {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
         var rowsAffected = 0
 
         try {

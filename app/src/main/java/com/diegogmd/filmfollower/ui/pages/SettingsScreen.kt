@@ -92,6 +92,7 @@ import androidx.core.view.WindowCompat
 import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.SecureStorage
 import com.diegogmd.filmfollower.data.local.DatabaseBackupManager
+import com.diegogmd.filmfollower.model.updateListsAuthor
 import com.diegogmd.filmfollower.ui.theme.Black
 import com.diegogmd.filmfollower.ui.theme.BrightGold
 import com.diegogmd.filmfollower.ui.theme.CarbonBlack
@@ -246,7 +247,14 @@ fun SettingsScreen(
                 onSave = {
                     val valid = username.isNotBlank()
                     usernameError = !valid
-                    if (valid) SecureStorage.changeUsername(context, username.trim())
+                    if (valid) {
+                        val oldName = SecureStorage.getUsername(context).orEmpty()
+                        val newName = username.trim()
+                        if (newName != oldName) {
+                            SecureStorage.changeUsername(context, newName)
+                            updateListsAuthor(context, oldName, newName)
+                        }
+                    }
                 }
             )
         }

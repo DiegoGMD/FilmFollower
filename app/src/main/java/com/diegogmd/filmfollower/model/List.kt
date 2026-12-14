@@ -3,15 +3,15 @@ package com.diegogmd.filmfollower.model
 import android.content.ContentValues
 import android.content.Context
 import android.util.Log
+import com.diegogmd.filmfollower.SecureStorage
 import com.diegogmd.filmfollower.data.local.FilmFillowerDatabase
 
 // ---------- ContentList ----------
 class ContentList(
-    val listId: Int, val name: String
+    val listId: Int, val name: String, val author: String?
 ) {
     fun insertNewContentList(context: Context): Boolean {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
         var ok = false
         val cleanName = name.trim()
 
@@ -25,6 +25,11 @@ class ContentList(
             val contentValues = ContentValues().apply {
                 if (listId != 0) put("list_id", listId)
                 put("name", cleanName)
+                if (author.isNullOrBlank()) {
+                    put("author", SecureStorage.getUsername(context).toString())
+                } else {
+                    put("author", author)
+                }
             }
             db.beginTransaction()
             try {
@@ -54,8 +59,7 @@ class ContentList(
 }
 
 fun getContentList(context: Context, listId: Int): ContentList? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     var theList: ContentList? = null
 
     val query = """
@@ -69,7 +73,8 @@ fun getContentList(context: Context, listId: Int): ContentList? {
         if (cursor.moveToFirst()) {
             theList = ContentList(
                 listId = cursor.getInt(cursor.getColumnIndexOrThrow("list_id")),
-                name = cursor.getString(cursor.getColumnIndexOrThrow("name"))
+                name = cursor.getString(cursor.getColumnIndexOrThrow("name")),
+                author = cursor.getString(cursor.getColumnIndexOrThrow("author"))
             )
         }
         cursor.close()
@@ -99,7 +104,8 @@ fun getAllContentList(context: Context, favouriteIncluded: Boolean = false): Lis
             while (cursor.moveToNext()) {
                 val theContentList = ContentList(
                     listId = cursor.getInt(cursor.getColumnIndexOrThrow("list_id")),
-                    name = cursor.getString(cursor.getColumnIndexOrThrow("name"))
+                    name = cursor.getString(cursor.getColumnIndexOrThrow("name")),
+                    author = cursor.getString(cursor.getColumnIndexOrThrow("author"))
                 )
                 theList.add(theContentList)
             }
@@ -161,14 +167,24 @@ fun getAllContentListData(context: Context): Map<String, List<ContentListItem>>?
     return if (result.isEmpty()) null else result
 }
 
+fun updateListsAuthor(context: Context, oldUsername: String, newUsername: String) {
+    val db = FilmFillowerDatabase.getInstance(context).writableDatabase
+    val values = ContentValues().apply { put("author", newUsername) }
+    db.update(
+        "List",
+        values,
+        "author = ? OR list_id IN (0, 1)",
+        arrayOf(oldUsername)
+    )
+}
+
 fun eraseContentList(context: Context, listId: Int): Int? {
     val selectedList: ContentList? = getContentList(context, listId)
     if (selectedList == null) {
         Log.e("Database", "Error getting list")
         return null
     } else {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
 
         try {
             db.beginTransaction()
@@ -192,8 +208,7 @@ class ContentListItem(
     val listId: Int, val filmId: Int = 0, val showId: Int = 0, var position: Int? = null
 ) {
     fun insertNewContentListItem(context: Context): Boolean {
-        val dbHelper = FilmFillowerDatabase(context)
-        val db = dbHelper.writableDatabase
+        val db = FilmFillowerDatabase(context).writableDatabase
         var ok = false
 
         if (position == null) {
@@ -233,8 +248,7 @@ class ContentListItem(
 fun getContentListItem(
     context: Context, listId: Int = 0, filmId: Int, showId: Int = 0
 ): ContentListItem? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     var theItem: ContentListItem? = null
 
     val query = """
@@ -267,8 +281,7 @@ fun getContentListItem(
 }
 
 fun getContentListItem(context: Context, listId: Int, position: Int): ContentListItem? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     var theItem: ContentListItem? = null
 
     val query = """
@@ -386,8 +399,7 @@ fun changePositionContentListItem(
     }
     if (oldPosition == newPosition) return 1
 
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.writableDatabase
+    val db = FilmFillowerDatabase(context).writableDatabase
 
     try {
         db.beginTransaction()
@@ -483,8 +495,7 @@ fun saveContentListOrder(context: Context, listId: Int, order: List<Pair<Int, In
 }
 
 fun getContentListItemCount(context: Context, listId: Int): Int? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     var count: Int? = null
 
     val query = "SELECT COUNT(*) FROM ListItem WHERE list_id = ?"
@@ -507,8 +518,7 @@ fun getContentListItemCount(context: Context, listId: Int): Int? {
 }
 
 fun getContentListItems(context: Context, listId: Int): List<ContentListItem>? {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     val theItems = mutableListOf<ContentListItem>()
 
     val query = """

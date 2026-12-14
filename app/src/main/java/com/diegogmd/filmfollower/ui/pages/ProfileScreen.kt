@@ -70,6 +70,7 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
         remember(refreshTick) { getAllFilmStatus(context, "seen")?.map { it.toCardUi() } }
     val seenShows =
         remember(refreshTick) { getAllTvShowStatus(context, "completed")?.map { it.toCardUi() } }
+    var openedSection by remember { mutableStateOf<String?>(null) }
 
     Column {
         SecureStorage.getUsername(context)?.let { ProfileHeader(it, navController, context) }
@@ -106,37 +107,71 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
             if (favouriteFilms != null) {
                 item {
                     CarouselCard(
-                        "Favourite Films", favouriteFilms.count(), favouriteFilms, navController
-                    ) { refreshTick++ }
+                        title = "Favourite Films",
+                        itemCount = favouriteFilms.count(),
+                        content = favouriteFilms,
+                        navController = navController,
+                        onChanged = { refreshTick++ },
+                        onClick = { openedSection = "Favourite Films" }
+                    )
                 }
             }
             if (favouriteShows != null) {
                 item {
                     CarouselCard(
-                        "Favourite Tv Shows", favouriteShows.count(), favouriteShows, navController
-                    ) { refreshTick++ }
+                        title = "Favourite Tv Shows",
+                        itemCount = favouriteShows.count(),
+                        content = favouriteShows,
+                        navController = navController,
+                        onChanged = { refreshTick++ },
+                        onClick = { openedSection = "Favourite Tv Shows" }
+                    )
                 }
             }
             if (seenFilms != null) {
                 item {
                     CarouselCard(
-                        "Seen Films",
-                        seenFilms.count(),
-                        seenFilms,
-                        navController
-                    ) { refreshTick++ }
+                        title = "Seen Films",
+                        itemCount = seenFilms.count(),
+                        content = seenFilms,
+                        navController = navController,
+                        onChanged = { refreshTick++ },
+                        onClick = { openedSection = "Seen Films" }
+                    )
                 }
             }
             if (seenShows != null) {
                 item {
                     CarouselCard(
-                        "Seen Tv Shows",
-                        seenShows.count(),
-                        seenShows,
-                        navController
-                    ) { refreshTick++ }
+                        title = "Seen Tv Shows",
+                        itemCount = seenShows.count(),
+                        content = seenShows,
+                        navController = navController,
+                        onChanged = { refreshTick++ },
+                        onClick = { openedSection = "Seen Tv Shows" }
+                    )
                 }
             }
+        }
+
+        openedSection?.let { title ->
+            val cards = when (title) {
+                "Last Seen" -> lastSeenContent
+                "Favourite Films" -> favouriteFilms
+                "Favourite Tv Shows" -> favouriteShows
+                "Seen Films" -> seenFilms
+                "Seen Tv Shows" -> seenShows
+                else -> null
+            }.orEmpty()
+
+            ListDetailDialog(
+                title = title,
+                author = null,
+                cards = cards,
+                navController = navController,
+                readOnly = true,
+                onDismiss = { openedSection = null }
+            )
         }
     }
 }

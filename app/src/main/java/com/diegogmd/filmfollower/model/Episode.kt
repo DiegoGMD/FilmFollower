@@ -223,8 +223,7 @@ fun getEpisodesOfSeason(context: Context, showId: Int, seasonNumber: Int): List<
 }
 
 fun setEpisodeWatched(context: Context, showId: Int, seasonNumber: Int, episodeNumber: Int): Boolean {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.writableDatabase
+    val db = FilmFillowerDatabase(context).writableDatabase
     var ok = false
 
     try {
@@ -247,8 +246,7 @@ fun setEpisodeWatched(context: Context, showId: Int, seasonNumber: Int, episodeN
 }
 
 fun setEpisodeUnwatched(context: Context, showId: Int, seasonNumber: Int, episodeNumber: Int): Boolean {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.writableDatabase
+    val db = FilmFillowerDatabase(context).writableDatabase
     var ok = false
     try {
         val values = ContentValues().apply { putNull("watched_date") }
@@ -269,8 +267,7 @@ fun setEpisodeUnwatched(context: Context, showId: Int, seasonNumber: Int, episod
 }
 
 fun setSeasonWatched(context: Context, showId: Int, seasonNumber: Int): Boolean {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.writableDatabase
+    val db = FilmFillowerDatabase(context).writableDatabase
     var ok = false
 
     try {
@@ -289,8 +286,7 @@ fun setSeasonWatched(context: Context, showId: Int, seasonNumber: Int): Boolean 
 }
 
 fun setSeasonUnwatched(context: Context, showId: Int, seasonNumber: Int): Boolean {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.writableDatabase
+    val db = FilmFillowerDatabase(context).writableDatabase
     var ok = false
     try {
         val values = ContentValues().apply { putNull("watched_date") }
@@ -312,8 +308,7 @@ fun setSeasonUnwatched(context: Context, showId: Int, seasonNumber: Int): Boolea
 }
 
 fun countWatchedEpisodes(context: Context, showId: Int, seasonNumber: Int? = null): Int {
-    val dbHelper = FilmFillowerDatabase(context)
-    val db = dbHelper.readableDatabase
+    val db = FilmFillowerDatabase(context).readableDatabase
     var count = 0
 
     val query: String
