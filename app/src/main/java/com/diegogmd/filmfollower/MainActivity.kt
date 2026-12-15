@@ -23,13 +23,28 @@ import androidx.core.content.ContextCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import com.diegogmd.filmfollower.ui.pages.MainScreen
 import com.diegogmd.filmfollower.ui.pages.StartScreen
 import com.diegogmd.filmfollower.ui.theme.FilmFollowerTheme
+import com.diegogmd.filmfollower.util.NotificationHelper
+import com.diegogmd.filmfollower.util.NotificationPrefs
+import com.diegogmd.filmfollower.util.ReleaseCheckWorker
 
 class MainActivity : AppCompatActivity() {
     private val notificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted && NotificationPrefs.isEnabled(this)) {
+                ReleaseCheckWorker.start(this)
+            } else if (!granted) {
+                NotificationPrefs.setEnabled(this, false) // user said no -> stay off
+                ReleaseCheckWorker.cancel(this)
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,10 +52,16 @@ class MainActivity : AppCompatActivity() {
             //statusBarStyle = SystemBarStyle.dark(MaterialTheme.colorScheme.primaryContainer.toArgb())
         )
 
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-            != PackageManager.PERMISSION_GRANTED
-        ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        val enabled = NotificationPrefs.isEnabled(this)
+        val missingPermission = Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+
+        if (enabled && missingPermission) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else if (enabled) {
+            ReleaseCheckWorker.start(this)
+        }
 
         setContent {
             FilmFollowerTheme {

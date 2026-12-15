@@ -1,6 +1,13 @@
 package com.diegogmd.filmfollower.ui.pages
 
+import android.Manifest
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,6 +47,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.diegogmd.filmfollower.R
@@ -232,7 +241,22 @@ private fun ProfileHeader(
     navController: NavHostController,
     context: Context,
 ) {
-    var notificationsOn by remember { mutableStateOf(NotificationPrefs.isEnabled(context)) }
+    val activity = context as? Activity
+    val systemAllows = { NotificationManagerCompat.from(context).areNotificationsEnabled() }
+
+    var notificationsOn by remember {
+        mutableStateOf(NotificationPrefs.isEnabled(context) && systemAllows())
+    }
+
+    val turnOn = {
+        NotificationPrefs.setEnabled(context, true)
+        notificationsOn = true
+        ReleaseCheckWorker.start(context)
+    }
+
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> if (granted) turnOn() }
 
     val titleSize = when {
         username.length > 40 -> 22.sp
@@ -246,8 +270,6 @@ private fun ProfileHeader(
             .height(72.dp)
             .background(MaterialTheme.colorScheme.onSurface)
     ) {
-        // TODO: How do i make notifications for when a film/tv series' episode come out?
-        // The notifications should be active by default
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
@@ -255,14 +277,21 @@ private fun ProfileHeader(
                 .size(52.dp)
                 .clip(CircleShape)
                 .clickable {
-                    notificationsOn = !notificationsOn
-                    NotificationPrefs.setEnabled(context, notificationsOn)
-                    if (notificationsOn) {
-                        ReleaseCheckWorker.schedule(context)
-                        debugTestFilmNotifications(context, filmId = 11)
-                    } else {
-                        ReleaseCheckWorker.cancel(context)
-                        debugTestEpisodeNotifications(context, showId = 31911)
+                    when {
+                        notificationsOn -> { // turn off
+                            notificationsOn = false
+                            NotificationPrefs.setEnabled(context, false)
+                            ReleaseCheckWorker.cancel(context)
+                        }
+                        systemAllows() -> turnOn() // permission already fine
+                        Build.VERSION.SDK_INT >= 33 && activity != null &&
+                                ActivityCompat.shouldShowRequestPermissionRationale(
+                                    activity, Manifest.permission.POST_NOTIFICATIONS
+                                ) -> launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        else -> context.startActivity( // permanently denied -> settings
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        )
                     }
                 },
             contentAlignment = Alignment.Center

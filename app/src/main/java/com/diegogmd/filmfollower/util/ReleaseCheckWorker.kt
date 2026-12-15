@@ -28,28 +28,47 @@ class ReleaseCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
         return if (filmsOk && showsOk) Result.success() else Result.retry()
     }
 
-    private suspend fun checkFilms(ctx: Context, db: FilmFillowerDatabase, today: LocalDate): Boolean {
+    private suspend fun checkFilms(
+        ctx: Context, db: FilmFillowerDatabase, today: LocalDate
+    ): Boolean {
         val films = withContext(Dispatchers.IO) {
             db.readableDatabase.rawQuery(
                 "SELECT film_id, title, date(added_at) FROM Film " +
-                        "WHERE watch_status = 'watchlist' AND release_notified = 0", null
+                        "WHERE watch_status = 'watchlist' AND release_notified = 0",
+                null
             ).use { c ->
-                buildList { while (c.moveToNext()) add(Triple(c.getInt(0), c.getString(1), c.getString(2))) }
+                buildList {
+                    while (c.moveToNext()) add(
+                        Triple(
+                            c.getInt(0), c.getString(1), c.getString(2)
+                        )
+                    )
+                }
             }
         }
         var ok = true
         for ((id, title, added) in films) {
             try {
                 val release = tmdbApi.getFilm(id).release_date.toLocalDateOrNull() ?: continue
+                withContext(Dispatchers.IO) {
+                    db.writableDatabase.execSQL(
+                        "UPDATE Film SET release_date = ? WHERE film_id = ?",
+                        arrayOf<Any>(release.toString(), id)
+                    )
+                }
                 if (release.isAfter(today)) continue
                 if (!release.isBefore(added.toLocalDateOrNull() ?: today)) {
-                    NotificationHelper.show(ctx, "Out now: $title", "This film has been released.", "film/$id")
+                    val shown = NotificationHelper.show(
+                        ctx, "Out now: $title", "This film has been released.", "film/$id"
+                    )
+                    if (!shown) continue
                 }
                 withContext(Dispatchers.IO) {
                     db.writableDatabase.execSQL(
                         "UPDATE Film SET release_notified = 1 WHERE film_id = ?", arrayOf<Any>(id)
                     )
                 }
+                Log.d("ReleaseCheck", "succeeded for id=$id")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -60,15 +79,24 @@ class ReleaseCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
         return ok
     }
 
-    private suspend fun checkShows(ctx: Context, db: FilmFillowerDatabase, today: LocalDate): Boolean {
+    private suspend fun checkShows(
+        ctx: Context, db: FilmFillowerDatabase, today: LocalDate
+    ): Boolean {
         val shows = withContext(Dispatchers.IO) {
             db.readableDatabase.rawQuery(
                 "SELECT show_id, title, last_notified_episode, date(added_at) FROM TvShow " +
-                        "WHERE watch_status IN ('watchlist','watching')", null
+                        "WHERE watch_status IN ('watchlist','watching')",
+                null
             ).use { c ->
                 buildList {
-                    while (c.moveToNext())
-                        add(arrayOf(c.getInt(0), c.getString(1), c.getString(2), c.getString(3)))
+                    while (c.moveToNext()) add(
+                        arrayOf(
+                            c.getInt(0),
+                            c.getString(1),
+                            c.getString(2),
+                            c.getString(3)
+                        )
+                    )
                 }
             }
         }
@@ -85,11 +113,12 @@ class ReleaseCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
                 val airDate = ep.air_date.toLocalDateOrNull() ?: continue
                 if (airDate.isAfter(today)) continue
                 if (!airDate.isBefore(added)) {
-                    NotificationHelper.show(
-                        ctx, "New episode: $title",
-                        "S${ep.season_number}E${ep.episode_number}" + (ep.name?.let { " · $it" } ?: ""),
-                        "show/$id"
-                    )
+                    val shown = NotificationHelper.show(ctx,
+                        "New episode: $title",
+                        "S${ep.season_number}E${ep.episode_number}" + (ep.name?.let { " · $it" }
+                            ?: ""),
+                        "show/$id")
+                    if (!shown) continue
                 }
                 withContext(Dispatchers.IO) {
                     db.writableDatabase.execSQL(
@@ -109,17 +138,34 @@ class ReleaseCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
 
     companion object {
         private const val NAME = "release_check"
+        private const val NAME_NOW = "release_check_now"
 
         fun schedule(ctx: Context) {
-            val req = PeriodicWorkRequestBuilder<ReleaseCheckWorker>(12, TimeUnit.HOURS)
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-                .build()
+            val req =
+                PeriodicWorkRequestBuilder<ReleaseCheckWorker>(12, TimeUnit.HOURS).setConstraints(
+                        Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+                    ).build()
             WorkManager.getInstance(ctx)
                 .enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, req)
         }
 
+        fun checkNow(ctx: Context) {
+            WorkManager.getInstance(ctx).enqueueUniqueWork(
+                "release_check_now", ExistingWorkPolicy.KEEP,
+                OneTimeWorkRequestBuilder<ReleaseCheckWorker>()
+                    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                    .build()
+            )
+        }
+
+        fun start(ctx: Context) {
+            schedule(ctx)
+            checkNow(ctx)
+        }
+
         fun cancel(ctx: Context) {
             WorkManager.getInstance(ctx).cancelUniqueWork(NAME)
+            WorkManager.getInstance(ctx).cancelUniqueWork(NAME_NOW)
         }
     }
 }

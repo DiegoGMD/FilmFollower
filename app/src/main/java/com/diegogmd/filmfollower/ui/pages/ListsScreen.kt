@@ -29,9 +29,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -206,6 +208,7 @@ fun ListsScreen(modifier: Modifier, navController: NavHostController) {
                         }
                     }
                 },
+                onDownload = { },
                 onDelete = {
                     if (listId != null) {
                         if (listId <= 1) {
@@ -399,6 +402,7 @@ fun ListDetailDialog(
     canDelete: Boolean = false,
     onSave: (List<ContentCardUi>) -> Unit = {},
     onShare: () -> Unit = {},
+    onDownload: () -> Unit = {},
     onDelete: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
@@ -505,6 +509,20 @@ fun ListDetailDialog(
                                         )
                                     },
                                     text = { Text("Share") },
+                                    onClick = {
+                                        expanded = false
+                                        onShare()
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Filled.Download,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.surfaceContainer
+                                        )
+                                    },
+                                    text = { Text("Download") },
                                     onClick = {
                                         expanded = false
                                         onShare()

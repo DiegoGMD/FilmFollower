@@ -61,7 +61,8 @@ data class FilmDetailsResponse(
             watchedDate = null,
             timesWatched = 0,
             addedAt = LocalDate.now(),
-            genres = genres.orEmpty().map { it.toGenre() }
+            genres = genres.orEmpty().map { it.toGenre() },
+            releaseNotified = release_notified
         )
     }
 }

@@ -30,7 +30,8 @@ class Film(
     val watchedDate: LocalDate?,
     val timesWatched: Int = 0,
     val addedAt: LocalDate,
-    val genres: List<Genre> = emptyList()
+    val genres: List<Genre> = emptyList(),
+    val releaseNotified: Int = 0
 ) {
     @SuppressLint("DefaultLocale")
     fun insertNewFilm(context: Context): Boolean {
@@ -61,6 +62,11 @@ class Film(
                 }
                 put("times_watched", timesWatched)
                 put("added_at", addedAt.toString())
+                if (releaseDate.isAfter(LocalDate.now())) {
+                    put("release_notified", 0)
+                } else {
+                    put("release_notified", 1)
+                }
             }
             db.beginTransaction()
             try {
@@ -154,6 +160,7 @@ private fun Cursor.toFilm() = Film(
     watchedDate = getString(getColumnIndexOrThrow("watched_date")).toLocalDateOrNull(),
     timesWatched = getInt(getColumnIndexOrThrow("times_watched")),
     addedAt = getString(getColumnIndexOrThrow("added_at")).toLocalDateOrPlaceholder(),
+    releaseNotified = getInt(getColumnIndexOrThrow("release_notified")),
 )
 
 fun getFilm(context: Context, filmId: Int): Film? {
@@ -194,6 +201,7 @@ fun getFilm(context: Context, filmId: Int): Film? {
                 watchedDate = dateStr3?.let { LocalDate.parse(it) },
                 timesWatched = cursor.getInt(cursor.getColumnIndexOrThrow("times_watched")),
                 addedAt = LocalDate.parse(dateStr4),
+                releaseNotified = cursor.getInt(cursor.getColumnIndexOrThrow("release_notified"))
             )
         }
         cursor.close()
@@ -281,6 +289,7 @@ fun getAllFilmStatus(context: Context, status: String, released: Int? = null): L
                 watchedDate = dateStr3?.let { LocalDate.parse(it) },
                 timesWatched = cursor.getInt(cursor.getColumnIndexOrThrow("times_watched")),
                 addedAt = LocalDate.parse(dateStr4),
+                releaseNotified = cursor.getInt(cursor.getColumnIndexOrThrow("release_notified"))
             )
 
             theFilms.add(film)
@@ -320,6 +329,7 @@ suspend fun syncFilm(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        Log.e("Sync", "fetch failed for id=$id", e)
         return false // offline/API error: keep old data and old tmdb_last_synced so it retries next time
     }
 
@@ -394,6 +404,7 @@ fun getAllFavouriteFilms(context: Context): List<Film>? {
                     watchedDate = dateStr3?.let { LocalDate.parse(it) },
                     timesWatched = cursor.getInt(cursor.getColumnIndexOrThrow("times_watched")),
                     addedAt = LocalDate.parse(dateStr4),
+                    releaseNotified = cursor.getInt(cursor.getColumnIndexOrThrow("release_notified"))
                 )
 
                 theFilms.add(film)

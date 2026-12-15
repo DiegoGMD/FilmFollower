@@ -1,18 +1,15 @@
 package com.diegogmd.filmfollower.util
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import com.diegogmd.filmfollower.MainActivity
 import com.diegogmd.filmfollower.R
 
@@ -38,12 +35,10 @@ object NotificationHelper {
     }
 
     @SuppressLint("MissingPermission")
-    fun show(ctx: Context, title: String, text: String, route: String) {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
-            != PackageManager.PERMISSION_GRANTED
-
-        ) { Log.w("ReleaseCheck", "POST_NOTIFICATIONS not granted"); return }
+    fun show(ctx: Context, title: String, text: String, route: String): Boolean {
+        if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled()) {
+            Log.w("ReleaseCheck", "Notifications disabled"); return false
+        }
 
         val intent = Intent(ctx, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -54,12 +49,13 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val n = NotificationCompat.Builder(ctx, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification_24px)
+            .setSmallIcon(R.drawable.filmfollower_minimal_logo)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(ctx).notify(route.hashCode(), n)
+        return true
     }
 }
