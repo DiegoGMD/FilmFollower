@@ -293,6 +293,11 @@ private fun ProfileHeader(
                                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                         )
                     }
+
+                    if (notificationsOn) {
+                        debugTestFilmNotifications(context, filmId = 11)
+                        debugTestEpisodeNotifications(context, showId = 31911)
+                    }
                 },
             contentAlignment = Alignment.Center
         ) {

@@ -71,12 +71,14 @@ class DatabaseBackupManager(private val context: Context) {
         }
     }
 
-    fun exportTablesToShareFile(tables: List<String>, fileName: String): File? {
+    fun exportTablesToShareFile(
+        tables: List<String>, fileName: String, filters: Map<String, String> = emptyMap()
+    ): File? {
         val dir = File(context.cacheDir, "shared").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() } // drop previous exports
         val out = File(dir, fileName)
         return try {
-            copyTables(out, tables)
+            copyTables(out, tables, filters)
             Log.d("DatabaseBackup", "Tables exported to ${out.path}")
             out
         } catch (e: Exception) {
@@ -86,7 +88,25 @@ class DatabaseBackupManager(private val context: Context) {
         }
     }
 
-    private fun copyTables(dest: File, tables: List<String>) {
+    fun exportListToFile(listId: Int, fileName: String): File? =
+        exportTablesToShareFile(
+            tables = listOf("List", "ListItem"),
+            fileName = fileName,
+            filters = mapOf("List" to "list_id = $listId", "ListItem" to "list_id = $listId")
+        )
+
+    fun copyFileToUri(file: File, destination: Uri): Boolean {
+        return try {
+            val output = context.contentResolver.openOutputStream(destination) ?: return false
+            output.use { out -> file.inputStream().use { it.copyTo(out) } }
+            true
+        } catch (e: Exception) {
+            Log.e("DatabaseBackup", "Copy to $destination failed", e)
+            false
+        }
+    }
+
+    private fun copyTables(dest: File, tables: List<String>, filters: Map<String, String> = emptyMap()) {
         val db = FilmFillowerDatabase.getInstance(context).writableDatabase
 
         // Read the original schema (tables + their indexes)
@@ -118,7 +138,8 @@ class DatabaseBackupManager(private val context: Context) {
                     db.execSQL(sql.replaceFirst("CREATE TABLE ", "CREATE TABLE export_db."))
                 }
                 tables.forEach { name ->
-                    db.execSQL("INSERT INTO export_db.`$name` SELECT * FROM main.`$name`")
+                    val where = filters[name]?.let { " WHERE $it" }.orEmpty()
+                    db.execSQL("INSERT INTO export_db.`$name` SELECT * FROM main.`$name`$where")
                 }
                 createIndexes.forEach { sql ->
                     db.execSQL(

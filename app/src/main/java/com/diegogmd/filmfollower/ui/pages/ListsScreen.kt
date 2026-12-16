@@ -1,7 +1,10 @@
 package com.diegogmd.filmfollower.ui.pages
 
 import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -82,6 +85,7 @@ import com.diegogmd.filmfollower.model.eraseContentList
 import com.diegogmd.filmfollower.model.eraseContentListItem
 import com.diegogmd.filmfollower.model.getAllContentList
 import com.diegogmd.filmfollower.model.getAllContentListData
+import com.diegogmd.filmfollower.model.readListFromFile
 import com.diegogmd.filmfollower.model.saveContentListOrder
 import com.diegogmd.filmfollower.ui.components.CardAction
 import com.diegogmd.filmfollower.ui.components.CarouselCard
@@ -97,9 +101,13 @@ import kotlinx.coroutines.withContext
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 
+private class ViewedList(val name: String, val author: String?, val cards: List<ContentCardUi>)
+
 @Composable
 fun ListsScreen(modifier: Modifier, navController: NavHostController) {
     val context = LocalContext.current
+    val username = SecureStorage.getUsername(context)
+
     var refreshTick by remember { mutableIntStateOf(0) }
     var showCreateDialog by remember { mutableStateOf(false) }
     val lists = remember(refreshTick) {
@@ -108,15 +116,53 @@ fun ListsScreen(modifier: Modifier, navController: NavHostController) {
         }
     }
     var openedListName by remember { mutableStateOf<String?>(null) }
+
     val scope = rememberCoroutineScope()
     val backupManager = remember { DatabaseBackupManager(context.applicationContext) }
-    val username = SecureStorage.getUsername(context)
+    var imported by remember { mutableStateOf<ViewedList?>(null) }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                readListFromFile(context, uri)?.let { imp ->
+                    ViewedList(
+                        imp.list.name, imp.list.author,
+                        imp.items.mapNotNull { it.toCardUiOrNull(context) }
+                    )
+                }
+            }
+            if (result == null) {
+                Toast.makeText(context, "That isn't a FilmFollower list file", Toast.LENGTH_SHORT).show()
+            } else imported = result
+        }
+    }
+    var pendingDownloadListId by remember { mutableStateOf<Int?>(null) }
+    val downloadLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri: Uri? ->
+        val listId = pendingDownloadListId
+        pendingDownloadListId = null
+        if (uri == null || listId == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                val file = backupManager.exportListToFile(listId, "list.sqlite")
+                val copied = file != null && backupManager.copyFileToUri(file, uri)
+                file?.delete()
+                copied
+            }
+            Toast.makeText(
+                context, if (ok) "List saved" else "Couldn't save the list", Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
 
     Column {
         ListsHeader(
             navController,
             onAddClick = { showCreateDialog = true },
-            onImportClick = { /* TODO */ }
+            onImportClick = { importLauncher.launch(arrayOf("*/*")) }
         )
 
         if (lists != null) {
@@ -207,8 +253,17 @@ fun ListsScreen(modifier: Modifier, navController: NavHostController) {
                             Toast.makeText(context, "Couldn't prepare the file", Toast.LENGTH_SHORT).show()
                         }
                     }
+                    backupManager.exportTablesToShareFile(
+                        listOf("List", "ListItem"), "FilmFollower-list-${name}.sqlite",
+                        filters = mapOf("List" to "list_id = $listId", "ListItem" to "list_id = $listId")
+                    )
                 },
-                onDownload = { },
+                onDownload = {
+                    if (listId != null) {
+                        pendingDownloadListId = listId
+                        downloadLauncher.launch("FilmFollower-list-${name}.sqlite")
+                    }
+                },
                 onDelete = {
                     if (listId != null) {
                         if (listId <= 1) {
@@ -222,6 +277,17 @@ fun ListsScreen(modifier: Modifier, navController: NavHostController) {
                     }
                 },
                 onDismiss = { openedListName = null })
+        }
+
+        imported?.let { viewed ->
+            ListDetailDialog(
+                title = viewed.name,
+                author = viewed.author?.takeIf { it.isNotBlank() && it != username },
+                cards = viewed.cards,
+                navController = navController,
+                readOnly = true,
+                onDismiss = { imported = null }
+            )
         }
     }
 }
@@ -525,7 +591,7 @@ fun ListDetailDialog(
                                     text = { Text("Download") },
                                     onClick = {
                                         expanded = false
-                                        onShare()
+                                        onDownload()
                                     }
                                 )
                                 if (canDelete) { // don't show if the list_id is 0 or 1

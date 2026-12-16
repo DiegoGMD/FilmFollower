@@ -142,7 +142,7 @@ class ReleaseCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
 
         fun schedule(ctx: Context) {
             val req =
-                PeriodicWorkRequestBuilder<ReleaseCheckWorker>(12, TimeUnit.HOURS).setConstraints(
+                PeriodicWorkRequestBuilder<ReleaseCheckWorker>(9, TimeUnit.HOURS).setConstraints(
                         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
                     ).build()
             WorkManager.getInstance(ctx)

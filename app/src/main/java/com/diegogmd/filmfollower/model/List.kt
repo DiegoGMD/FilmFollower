@@ -2,9 +2,12 @@ package com.diegogmd.filmfollower.model
 
 import android.content.ContentValues
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.net.Uri
 import android.util.Log
 import com.diegogmd.filmfollower.SecureStorage
 import com.diegogmd.filmfollower.data.local.FilmFillowerDatabase
+import java.io.File
 
 // ---------- ContentList ----------
 class ContentList(
@@ -555,4 +558,74 @@ fun getContentListItems(context: Context, listId: Int): List<ContentListItem>? {
     }
 
     return theItems
+}
+
+// ---------- ImportedList ----------
+class ImportedList(val list: ContentList, val items: List<ContentListItem>)
+
+fun readListFromFile(context: Context, source: Uri): ImportedList? {
+    val temp = File.createTempFile("import-list-", ".sqlite", context.cacheDir)
+
+    return try {
+        // 1. Copy the selected file into cache
+        val input = context.contentResolver.openInputStream(source) ?: return null
+
+        input.use { stream ->
+            temp.outputStream().use { output ->
+                stream.copyTo(output)
+            }
+        }
+
+        // 2. Open the imported database
+        SQLiteDatabase.openDatabase(
+            temp.absolutePath, null, SQLiteDatabase.OPEN_READONLY
+        ).use { db ->
+
+            // 3. Read the first list
+            val list = db.rawQuery(
+                "SELECT list_id, name, author FROM List ORDER BY list_id LIMIT 1", null
+            ).use { cursor ->
+                if (!cursor.moveToFirst()) return null
+
+                ContentList(
+                    listId = cursor.getInt(cursor.getColumnIndexOrThrow("list_id")),
+                    name = cursor.getString(cursor.getColumnIndexOrThrow("name")),
+                    author = cursor.getString(cursor.getColumnIndexOrThrow("author"))
+                )
+            }
+
+            // 4. Read all items belonging to that list
+            val items = mutableListOf<ContentListItem>()
+            db.rawQuery(
+                """
+                    SELECT COALESCE(film_id, 0) AS film_id,
+                           COALESCE(show_id, 0) AS show_id,
+                           position
+                    FROM ListItem
+                    WHERE list_id = ?
+                    ORDER BY position
+                """.trimIndent(), arrayOf(list.listId.toString())
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    items.add(
+                        ContentListItem(
+                            listId = list.listId,
+                            filmId = cursor.getInt(cursor.getColumnIndexOrThrow("film_id")),
+                            showId = cursor.getInt(cursor.getColumnIndexOrThrow("show_id")),
+                            position = cursor.getInt(cursor.getColumnIndexOrThrow("position"))
+                        )
+                    )
+                }
+            }
+
+            // 5. Return the imported list
+            ImportedList(list, items)
+        }
+
+    } catch (e: Exception) {
+        Log.e("Database", "Error reading exported list file", e)
+        null
+    } finally {
+        temp.delete()
+    }
 }

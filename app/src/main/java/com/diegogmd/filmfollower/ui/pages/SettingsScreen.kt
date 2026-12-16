@@ -165,7 +165,6 @@ fun SettingsScreen(
     ) { uri: Uri? ->
         pendingImportUri = uri // null if the user cancelled
     }
-
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri: Uri? ->
@@ -336,6 +335,7 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(16.dp))
 
+        // ---------- Import/Export Data ----------
         SettingsSection(label = stringResource(R.string.import_export_data)) {
             Text(stringResource(R.string.backup), fontSize = 20.sp, color = Silver)
             Text(
