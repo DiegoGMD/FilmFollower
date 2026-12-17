@@ -1,5 +1,6 @@
 package com.diegogmd.filmfollower.ui.pages
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -55,6 +56,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -75,16 +77,22 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.SecureStorage
 import com.diegogmd.filmfollower.data.local.DatabaseBackupManager
+import com.diegogmd.filmfollower.data.local.remote.tmdbApi
+import com.diegogmd.filmfollower.data.repository.SearchRepository
 import com.diegogmd.filmfollower.model.ContentList
+import com.diegogmd.filmfollower.model.ContentListItem
 import com.diegogmd.filmfollower.model.eraseContentList
 import com.diegogmd.filmfollower.model.eraseContentListItem
 import com.diegogmd.filmfollower.model.getAllContentList
 import com.diegogmd.filmfollower.model.getAllContentListData
+import com.diegogmd.filmfollower.model.getFilm
+import com.diegogmd.filmfollower.model.getTvShow
 import com.diegogmd.filmfollower.model.readListFromFile
 import com.diegogmd.filmfollower.model.saveContentListOrder
 import com.diegogmd.filmfollower.ui.components.CardAction
@@ -93,15 +101,75 @@ import com.diegogmd.filmfollower.ui.components.ContentCard
 import com.diegogmd.filmfollower.ui.components.ContentCardUi
 import com.diegogmd.filmfollower.ui.components.EmptyContentCard
 import com.diegogmd.filmfollower.ui.components.MediaType
+import com.diegogmd.filmfollower.ui.components.toCardUi
 import com.diegogmd.filmfollower.ui.components.toCardUiOrNull
 import com.diegogmd.filmfollower.ui.theme.FilmTypography
+import com.diegogmd.filmfollower.viewmodels.FilmViewModel
+import com.diegogmd.filmfollower.viewmodels.FilmViewModelFactory
+import com.diegogmd.filmfollower.viewmodels.SearchViewModel
+import com.diegogmd.filmfollower.viewmodels.SearchViewModelFactory
+import com.diegogmd.filmfollower.viewmodels.TvShowViewModel
+import com.diegogmd.filmfollower.viewmodels.TvShowViewModelFactory
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
+import kotlin.coroutines.resume
 
-private class ViewedList(val name: String, val author: String?, val cards: List<ContentCardUi>)
+private suspend fun ContentListItem.toCardUiWithFallback(
+    context: Context,
+    repo: SearchRepository
+): ContentCardUi? {
+    toCardUiOrNull(context)?.let { return it }
+    return try {
+        if (filmId != 0) repo.getFilm(filmId).toCardUi()
+        else repo.getTvShow(showId).toCardUi()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+}
+
+private suspend fun FilmViewModel.addFilm(context: Context, id: Int): Boolean =
+    suspendCancellableCoroutine { cont -> addFilmToWatchlist(context, id) { ok -> cont.resume(ok) } }
+
+private suspend fun TvShowViewModel.addShow(context: Context, id: Int): Boolean =
+    suspendCancellableCoroutine { cont -> addTvShowToWatchlist(context, id) { ok -> cont.resume(ok) } }
+
+private suspend fun importList(
+    context: Context,
+    list: ContentList,
+    cards: List<ContentCardUi>,
+    filmVm: FilmViewModel,
+    showVm: TvShowViewModel
+): Boolean {
+    // Pass id 0 so SQLite assigns a fresh id. Never reuse the id from the file (could clash with 0/1).
+    val created = withContext(Dispatchers.IO) {
+        ContentList(0, list.name, list.author).insertNewContentList(context)
+    }
+    if (!created) return false                       // name already exists
+
+    val newId = withContext(Dispatchers.IO) {
+        getAllContentList(context)?.firstOrNull { it.name == list.name.trim() }?.listId
+    } ?: return false
+
+    for (card in cards) {
+        val isFilm = card.mediaType == MediaType.Film
+        val inDb = withContext(Dispatchers.IO) {
+            if (isFilm) getFilm(context, card.id) != null else getTvShow(context, card.id) != null
+        }
+        val ok = inDb || if (isFilm) filmVm.addFilm(context, card.id) else showVm.addShow(context, card.id)
+        if (ok) withContext(Dispatchers.IO) {
+            ContentListItem(newId, if (isFilm) card.id else 0, if (isFilm) 0 else card.id)
+                .insertNewContentListItem(context)
+        }
+    }
+    return true
+}
 
 @Composable
 fun ListsScreen(modifier: Modifier, navController: NavHostController) {
@@ -119,20 +187,15 @@ fun ListsScreen(modifier: Modifier, navController: NavHostController) {
 
     val scope = rememberCoroutineScope()
     val backupManager = remember { DatabaseBackupManager(context.applicationContext) }
-    var imported by remember { mutableStateOf<ViewedList?>(null) }
+    var imported by remember {
+        mutableStateOf<Pair<ContentList, List<ContentListItem>?>?>(null)
+    }
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                readListFromFile(context, uri)?.let { imp ->
-                    ViewedList(
-                        imp.list.name, imp.list.author,
-                        imp.items.mapNotNull { it.toCardUiOrNull(context) }
-                    )
-                }
-            }
+            val result = withContext(Dispatchers.IO) { readListFromFile(context, uri) }
             if (result == null) {
                 Toast.makeText(context, "That isn't a FilmFollower list file", Toast.LENGTH_SHORT).show()
             } else imported = result
@@ -157,6 +220,11 @@ fun ListsScreen(modifier: Modifier, navController: NavHostController) {
             ).show()
         }
     }
+
+    val repo = remember { SearchRepository(tmdbApi) }
+    val filmVm: FilmViewModel = viewModel(factory = FilmViewModelFactory())
+    val showVm: TvShowViewModel = viewModel(factory = TvShowViewModelFactory())
+    var importing by remember { mutableStateOf(false) }
 
     Column {
         ListsHeader(
@@ -279,13 +347,36 @@ fun ListsScreen(modifier: Modifier, navController: NavHostController) {
                 onDismiss = { openedListName = null })
         }
 
-        imported?.let { viewed ->
+        imported?.let { (list, items) ->
+            val cards by produceState(emptyList<ContentCardUi>(), imported) {
+                value = withContext(Dispatchers.IO) {
+                    items.orEmpty().mapNotNull {
+                        it.toCardUiOrNull(context) ?: runCatching {
+                            if (it.filmId != 0) repo.getFilm(it.filmId).toCardUi()
+                            else repo.getTvShow(it.showId).toCardUi()
+                        }.getOrNull()
+                    }
+                }
+            }
             ListDetailDialog(
-                title = viewed.name,
-                author = viewed.author?.takeIf { it.isNotBlank() && it != username },
-                cards = viewed.cards,
+                title = list.name,
+                author = list.author?.takeIf { it.isNotBlank() && it != username },
+                cards = cards,
                 navController = navController,
-                readOnly = true,
+                importList = true,
+                onImport = {
+                    if (!importing) scope.launch {
+                        importing = true
+                        val ok = importList(context, list, cards, filmVm, showVm)
+                        importing = false
+                        if (ok) { imported = null; refreshTick++ }
+                        Toast.makeText(
+                            context,
+                            if (ok) "List imported" else "Couldn't import. A list with that name may already exist",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                },
                 onDismiss = { imported = null }
             )
         }
@@ -465,10 +556,12 @@ fun ListDetailDialog(
     cards: List<ContentCardUi>,
     navController: NavHostController,
     readOnly: Boolean = false,
+    importList: Boolean = false,
     canDelete: Boolean = false,
     onSave: (List<ContentCardUi>) -> Unit = {},
     onShare: () -> Unit = {},
     onDownload: () -> Unit = {},
+    onImport: () -> Unit = {},
     onDelete: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
@@ -539,7 +632,7 @@ fun ListDetailDialog(
                         }
                     }
 
-                    if (!readOnly) {
+                    if (!readOnly && !importList) {
                         Box(
                             modifier = Modifier
                                 .align(Alignment.CenterEnd)
@@ -612,6 +705,23 @@ fun ListDetailDialog(
                                 }
                             }
                         }
+                    } else if (!readOnly && importList) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.CenterEnd)
+                                .padding(end = 10.dp)
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .clickable (onClick = onImport),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = "Import list",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        }
                     }
 
                     HorizontalDivider(
@@ -674,7 +784,7 @@ fun ListDetailDialog(
                         }
                     }
 
-                    if (!readOnly) {
+                    if (!readOnly && !importList) {
                         FloatingActionButton( // Enables Edit Mode (move to the left)
                             onClick = {
                                 if (editMode) {

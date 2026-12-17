@@ -7,6 +7,9 @@ import android.net.Uri
 import android.util.Log
 import com.diegogmd.filmfollower.SecureStorage
 import com.diegogmd.filmfollower.data.local.FilmFillowerDatabase
+import com.diegogmd.filmfollower.ui.components.ContentCardUi
+import com.diegogmd.filmfollower.viewmodels.FilmViewModel
+import com.diegogmd.filmfollower.viewmodels.TvShowViewModel
 import java.io.File
 
 // ---------- ContentList ----------
@@ -560,10 +563,7 @@ fun getContentListItems(context: Context, listId: Int): List<ContentListItem>? {
     return theItems
 }
 
-// ---------- ImportedList ----------
-class ImportedList(val list: ContentList, val items: List<ContentListItem>)
-
-fun readListFromFile(context: Context, source: Uri): ImportedList? {
+fun readListFromFile(context: Context, source: Uri): Pair<ContentList, List<ContentListItem>?>? {
     val temp = File.createTempFile("import-list-", ".sqlite", context.cacheDir)
 
     return try {
@@ -581,7 +581,7 @@ fun readListFromFile(context: Context, source: Uri): ImportedList? {
             temp.absolutePath, null, SQLiteDatabase.OPEN_READONLY
         ).use { db ->
 
-            // 3. Read the first list
+            // 3. Read the (single) list
             val list = db.rawQuery(
                 "SELECT list_id, name, author FROM List ORDER BY list_id LIMIT 1", null
             ).use { cursor ->
@@ -618,8 +618,8 @@ fun readListFromFile(context: Context, source: Uri): ImportedList? {
                 }
             }
 
-            // 5. Return the imported list
-            ImportedList(list, items)
+            // 5. Return the imported list and its items
+            Pair(list, items)
         }
 
     } catch (e: Exception) {
