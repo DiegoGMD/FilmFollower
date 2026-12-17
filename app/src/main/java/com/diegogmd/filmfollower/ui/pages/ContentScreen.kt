@@ -53,6 +53,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Tab
@@ -120,6 +121,8 @@ import com.diegogmd.filmfollower.ui.components.CastCard
 import com.diegogmd.filmfollower.ui.components.ContentCard
 import com.diegogmd.filmfollower.ui.components.EpisodeContentCard
 import com.diegogmd.filmfollower.ui.components.MediaType
+import com.diegogmd.filmfollower.ui.components.MenuItem
+import com.diegogmd.filmfollower.ui.components.StyledDropdownMenu
 import com.diegogmd.filmfollower.ui.components.rememberSeasonCardAction
 import com.diegogmd.filmfollower.ui.theme.FilmTypography
 import com.diegogmd.filmfollower.ui.theme.Graphite
@@ -658,69 +661,43 @@ private fun ContentHeader(
                     .fillMaxWidth()
                     .padding(vertical = 8.dp, horizontal = 10.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .clickable(onClick = onBackClick),
-                    contentAlignment = Alignment.Center
+                IconButton(
+                    onClick = onBackClick,
+                    modifier = Modifier.align(Alignment.CenterStart)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
-                        modifier = Modifier.size(28.dp)
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(32.dp)
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .clickable { expanded = true },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Menu",
-                        modifier = Modifier.size(24.dp)
-                    )
+                Box(modifier = Modifier.align(Alignment.CenterEnd)) {
+                    IconButton(onClick = { expanded = true }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "Menu",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
 
-                    DropdownMenu(
+                    StyledDropdownMenu(
                         expanded = expanded,
-                        onDismissRequest = { expanded = false },
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer)
+                        onDismiss = { expanded = false },
                     ) {
-                        DropdownMenuItem(
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Default.Refresh,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.surfaceContainer
-                                )
-                            },
-                            text = {
-                                Text("Reload")
-                            },
+                        MenuItem(
+                            icon = Icons.Default.Refresh,
+                            text = "Reload",
                             onClick = {
                                 expanded = false
                                 onReloadClick()
                             }
                         )
-                        DropdownMenuItem(
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Default.Add,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.surfaceContainer
-                                )
-                            },
-                            text = {
-                                Text("Add to list")
-                            },
+                        MenuItem(
+                            icon = Icons.Default.Add,
+                            text = "Add to list",
                             onClick = {
                                 expanded = false
                                 onAddToListClick()

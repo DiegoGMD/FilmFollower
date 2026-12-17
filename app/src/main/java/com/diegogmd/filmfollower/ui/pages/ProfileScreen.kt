@@ -9,7 +9,6 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,8 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,6 +54,7 @@ import com.diegogmd.filmfollower.model.getAllFavouriteTvShows
 import com.diegogmd.filmfollower.model.getAllFilmStatus
 import com.diegogmd.filmfollower.model.getAllTvShowStatus
 import com.diegogmd.filmfollower.ui.components.CarouselCard
+import com.diegogmd.filmfollower.ui.components.ScreenTopBar
 import com.diegogmd.filmfollower.ui.components.toCardUi
 import com.diegogmd.filmfollower.ui.theme.FilmTypography
 import com.diegogmd.filmfollower.util.NotificationPrefs
@@ -178,7 +175,6 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
                 author = null,
                 cards = cards,
                 navController = navController,
-                readOnly = true,
                 onDismiss = { openedSection = null }
             )
         }
@@ -258,18 +254,11 @@ private fun ProfileHeader(
         ActivityResultContracts.RequestPermission()
     ) { granted -> if (granted) turnOn() }
 
-    val titleSize = when {
-        username.length > 40 -> 22.sp
-        username.length > 25 -> 26.sp
-        else -> 32.sp
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(72.dp)
-            .background(MaterialTheme.colorScheme.onSurface)
+    ScreenTopBar(
+        title = username,
+        titleMaxLines = 3
     ) {
+        // Notificaciones (izquierda)
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
@@ -283,12 +272,12 @@ private fun ProfileHeader(
                             NotificationPrefs.setEnabled(context, false)
                             ReleaseCheckWorker.cancel(context)
                         }
-                        systemAllows() -> turnOn() // permission already fine
+                        systemAllows() -> turnOn()
                         Build.VERSION.SDK_INT >= 33 && activity != null &&
                                 ActivityCompat.shouldShowRequestPermissionRationale(
                                     activity, Manifest.permission.POST_NOTIFICATIONS
                                 ) -> launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        else -> context.startActivity( // permanently denied -> settings
+                        else -> context.startActivity(
                             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                         )
@@ -304,25 +293,13 @@ private fun ProfileHeader(
             Icon(
                 painter = painterResource(R.drawable.ic_notification_24px),
                 contentDescription = "Notifications",
-                tint = if (notificationsOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(24.dp)
+                tint = if (notificationsOn) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(32.dp)
             )
         }
 
-        Text(
-            text = username,
-            fontSize = titleSize,
-            lineHeight = titleSize * 1.2f,
-            textAlign = TextAlign.Center,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-            style = FilmTypography.titleMedium,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxWidth()
-                .padding(horizontal = 64.dp)
-        )
-
+        // Settings (derecha)
         Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
@@ -335,15 +312,9 @@ private fun ProfileHeader(
             Icon(
                 imageVector = Icons.Default.Settings,
                 contentDescription = "Settings",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(32.dp)
             )
         }
-
-        HorizontalDivider(
-            modifier = Modifier.align(Alignment.BottomCenter),
-            color = MaterialTheme.colorScheme.primary,
-            thickness = 3.dp
-        )
     }
 }
 

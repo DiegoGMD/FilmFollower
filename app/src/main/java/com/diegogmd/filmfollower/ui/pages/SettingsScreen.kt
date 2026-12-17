@@ -93,6 +93,7 @@ import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.SecureStorage
 import com.diegogmd.filmfollower.data.local.DatabaseBackupManager
 import com.diegogmd.filmfollower.model.updateListsAuthor
+import com.diegogmd.filmfollower.ui.components.ScreenTopBar
 import com.diegogmd.filmfollower.ui.theme.Black
 import com.diegogmd.filmfollower.ui.theme.BrightGold
 import com.diegogmd.filmfollower.ui.theme.CarbonBlack
@@ -215,10 +216,13 @@ fun SettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .background(CarbonBlack)
-            .then(modifier)
-            .verticalScroll(rememberScrollState())
     ) {
-        SettingsHeader(onBackClick)
+        ScreenTopBar(
+            title = stringResource(R.string.settings),
+            onBackClick = onBackClick,
+            containerColor = CarbonBlack,
+            contentColor = Silver
+        )
 
         Column(
             modifier = Modifier
