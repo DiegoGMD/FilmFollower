@@ -39,7 +39,7 @@ data class FilmDetailsResponse(
     val poster_path: String? = null,
     val status: String,
     val genres: List<GenreDetailsResponse>? = null,
-    val release_notified: Int = 0
+    //val release_notified: Int = 0
 ) {
     fun toFilm(): Film {
         return Film(
@@ -62,7 +62,7 @@ data class FilmDetailsResponse(
             timesWatched = 0,
             addedAt = LocalDate.now(),
             genres = genres.orEmpty().map { it.toGenre() },
-            releaseNotified = release_notified
+            //releaseNotified = release_notified
         )
     }
 }

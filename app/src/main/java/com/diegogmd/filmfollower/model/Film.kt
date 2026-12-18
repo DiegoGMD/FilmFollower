@@ -22,16 +22,16 @@ class Film(
     val overview: String,
     val releaseDate: LocalDate,
     val runtime: Int,
+    val rating: Double?, // between 0.0 AND 10.0, default 0.0
     val posterPath: String,
     val tmdbStatus: String,
     val tmdbLastSynced: LocalDate,
-    val rating: Double?, // between 0.0 AND 10.0, default 0.0
     val watchStatus: String, // watchlist/seen/archived
     val watchedDate: LocalDate?,
     val timesWatched: Int = 0,
     val addedAt: LocalDate,
     val genres: List<Genre> = emptyList(),
-    val releaseNotified: Int = 0
+    // val releaseNotified: Int = 0
 ) {
     @SuppressLint("DefaultLocale")
     fun insertNewFilm(context: Context): Boolean {
@@ -92,47 +92,50 @@ class Film(
         return ok
     }
 
-    fun updateFromTmdb(context: Context) {
-        val db = FilmFillowerDatabase(context).writableDatabase
-        try {
-            val values = ContentValues().apply {
-                put("film_id", filmId)
-                put("title", title)
-                put("original_title", originalTitle)
-                put("overview", overview)
-                put("release_date", releaseDate.toString())
-                put("runtime", runtime)
-                put("poster_path", posterPath)
-                put("tmdb_status", tmdbStatus)
-                put("tmdb_last_synced", LocalDate.now().toString())
-                if (rating != null) {
-                    put("rating", Math.round(rating * 10) / 10.0)
-                } else {
-                    putNull("rating")
-                }
-                // NOT touched: watch_status, watched_date, times_watched, added_at
-            }
-            db.beginTransaction()
-            try {
-                db.update("Film", values, "film_id = ?", arrayOf(filmId.toString()))
+    internal fun upsertInto(db: SQLiteDatabase) {
+        val roundedRating = rating?.let { Math.round(it * 10) / 10.0 }
 
-                // genres can change on TMDB: replace the links
-                db.delete("FilmGenre", "film_id = ?", arrayOf(filmId.toString()))
-                genres.forEach { g ->
-                    val fg = ContentValues().apply {
-                        put("film_id", filmId)
-                        put("genre_id", g.genreId)
-                    }
-                    db.insertWithOnConflict("FilmGenre", null, fg, SQLiteDatabase.CONFLICT_IGNORE)
-                }
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
+        val insertValues = ContentValues().apply {
+            put("film_id", filmId)
+            put("title", title)
+            put("original_title", originalTitle)
+            put("overview", overview)
+            put("release_date", releaseDate.toString())
+            put("runtime", runtime)
+            put("rating", roundedRating)
+            put("poster_path", posterPath)
+            put("tmdb_status", tmdbStatus)
+            put("tmdb_last_synced", tmdbLastSynced.toString())
+            put("watch_status", watchStatus)
+            put("watch_date", watchedDate.toString())
+            put("times_watched", timesWatched)
+            put("added_at", addedAt.toString())
+        }
+        // Only TMDB fields: watch_status and added_at are NOT touched
+        val tmdbValues = ContentValues().apply {
+            put("film_id", filmId)
+            put("title", title)
+            put("original_title", originalTitle)
+            put("overview", overview)
+            put("release_date", releaseDate.toString())
+            put("runtime", runtime)
+            put("rating", roundedRating)
+            put("poster_path", posterPath)
+            put("tmdb_status", tmdbStatus)
+            put("tmdb_last_synced", tmdbLastSynced.toString())
+        }
+
+        db.insertWithOnConflict("Film", null, insertValues, SQLiteDatabase.CONFLICT_IGNORE)
+        db.update("Film", tmdbValues, "film_id = ?", arrayOf(filmId.toString()))
+
+        // genres can change on TMDB: replace the links
+        db.delete("FilmGenre", "film_id = ?", arrayOf(filmId.toString()))
+        genres.forEach { g ->
+            val filmGenre = ContentValues().apply {
+                put("film_id", filmId)
+                put("genre_id", g.genreId)
             }
-        } catch (e: Exception) {
-            Log.e("Database", "Error syncing film", e)
-        } finally {
-            db.close()
+            db.insertWithOnConflict("FilmGenre", null, filmGenre, SQLiteDatabase.CONFLICT_IGNORE)
         }
     }
 
@@ -140,9 +143,25 @@ class Film(
     val needsSync get() = tmdbLastSynced.isBefore(LocalDate.now().minusDays(7))
 }
 
-private fun Cursor.getIntOrNull(column: String): Int? {
-    val i = getColumnIndexOrThrow(column)
-    return if (isNull(i)) null else getInt(i)
+fun upsertFilm(context: Context, film: Film): Boolean {
+    val db = FilmFillowerDatabase(context).writableDatabase
+    var ok = false
+
+    try {
+        db.beginTransaction()
+        try {
+            film.upsertInto(db)
+            db.setTransactionSuccessful()
+            ok = true
+        } finally {
+            db.endTransaction()
+        }
+    } catch (e: Exception) {
+        Log.e("Database", "Error upserting film", e)
+    } finally {
+        db.close()
+    }
+    return ok
 }
 
 private fun Cursor.toFilm() = Film(
@@ -152,15 +171,14 @@ private fun Cursor.toFilm() = Film(
     overview = getString(getColumnIndexOrThrow("overview")),
     releaseDate = getString(getColumnIndexOrThrow("release_date")).toLocalDateOrPlaceholder(),
     runtime = getInt(getColumnIndexOrThrow("runtime")),
+    rating = getDouble(getColumnIndexOrThrow("rating")),
     posterPath = getString(getColumnIndexOrThrow("poster_path")),
     tmdbStatus = getString(getColumnIndexOrThrow("tmdb_status")),
     tmdbLastSynced = getString(getColumnIndexOrThrow("tmdb_last_synced")).toLocalDateOrPlaceholder(),
-    rating = getDouble(getColumnIndexOrThrow("rating")),
     watchStatus = getString(getColumnIndexOrThrow("watch_status")),
     watchedDate = getString(getColumnIndexOrThrow("watched_date")).toLocalDateOrNull(),
     timesWatched = getInt(getColumnIndexOrThrow("times_watched")),
     addedAt = getString(getColumnIndexOrThrow("added_at")).toLocalDateOrPlaceholder(),
-    releaseNotified = getInt(getColumnIndexOrThrow("release_notified")),
 )
 
 fun getFilm(context: Context, filmId: Int): Film? {
@@ -180,30 +198,7 @@ fun getFilm(context: Context, filmId: Int): Film? {
 
     try {
         val cursor = db.rawQuery(query, selectionArgs)
-        if (cursor.moveToFirst()) {
-            val dateStr1 = cursor.getString(cursor.getColumnIndexOrThrow("release_date"))
-            val dateStr2 = cursor.getString(cursor.getColumnIndexOrThrow("tmdb_last_synced"))
-            val dateStr3 = cursor.getString(cursor.getColumnIndexOrThrow("watched_date"))
-            val dateStr4 = cursor.getString(cursor.getColumnIndexOrThrow("added_at"))
-
-            theFilm = Film(
-                filmId = cursor.getInt(cursor.getColumnIndexOrThrow("film_id")),
-                title = cursor.getString(cursor.getColumnIndexOrThrow("title")),
-                originalTitle = cursor.getString(cursor.getColumnIndexOrThrow("original_title")),
-                overview = cursor.getString(cursor.getColumnIndexOrThrow("overview")),
-                releaseDate = LocalDate.parse(dateStr1),
-                runtime = cursor.getInt(cursor.getColumnIndexOrThrow("runtime")),
-                posterPath = cursor.getString(cursor.getColumnIndexOrThrow("poster_path")),
-                tmdbStatus = cursor.getString(cursor.getColumnIndexOrThrow("tmdb_status")),
-                tmdbLastSynced = LocalDate.parse(dateStr2),
-                rating = cursor.getDouble(cursor.getColumnIndexOrThrow("rating")),
-                watchStatus = cursor.getString(cursor.getColumnIndexOrThrow("watch_status")),
-                watchedDate = dateStr3?.let { LocalDate.parse(it) },
-                timesWatched = cursor.getInt(cursor.getColumnIndexOrThrow("times_watched")),
-                addedAt = LocalDate.parse(dateStr4),
-                releaseNotified = cursor.getInt(cursor.getColumnIndexOrThrow("release_notified"))
-            )
-        }
+        if (cursor.moveToFirst()) theFilm = cursor.toFilm()
         cursor.close()
         Log.d("Database", "Successful Mission: Getting film info")
     } catch (e: Exception) {
@@ -268,32 +263,7 @@ fun getAllFilmStatus(context: Context, status: String, released: Int? = null): L
     }
 
     db.rawQuery(query, selectionArgs).use { cursor ->
-        while (cursor.moveToNext()) {
-            val dateStr1 = cursor.getString(cursor.getColumnIndexOrThrow("release_date"))
-            val dateStr2 = cursor.getString(cursor.getColumnIndexOrThrow("tmdb_last_synced"))
-            val dateStr3 = cursor.getString(cursor.getColumnIndexOrThrow("watched_date"))
-            val dateStr4 = cursor.getString(cursor.getColumnIndexOrThrow("added_at"))
-
-            val film = Film(
-                filmId = cursor.getInt(cursor.getColumnIndexOrThrow("film_id")),
-                title = cursor.getString(cursor.getColumnIndexOrThrow("title")),
-                originalTitle = cursor.getString(cursor.getColumnIndexOrThrow("original_title")),
-                overview = cursor.getString(cursor.getColumnIndexOrThrow("overview")),
-                releaseDate = LocalDate.parse(dateStr1),
-                runtime = cursor.getInt(cursor.getColumnIndexOrThrow("runtime")),
-                posterPath = cursor.getString(cursor.getColumnIndexOrThrow("poster_path")),
-                tmdbStatus = cursor.getString(cursor.getColumnIndexOrThrow("tmdb_status")),
-                tmdbLastSynced = LocalDate.parse(dateStr2),
-                rating = cursor.getDouble(cursor.getColumnIndexOrThrow("rating")),
-                watchStatus = cursor.getString(cursor.getColumnIndexOrThrow("watch_status")),
-                watchedDate = dateStr3?.let { LocalDate.parse(it) },
-                timesWatched = cursor.getInt(cursor.getColumnIndexOrThrow("times_watched")),
-                addedAt = LocalDate.parse(dateStr4),
-                releaseNotified = cursor.getInt(cursor.getColumnIndexOrThrow("release_notified"))
-            )
-
-            theFilms.add(film)
-        }
+        while (cursor.moveToNext()) theFilms.add(cursor.toFilm())
     }
 
     return if (theFilms.isEmpty()) null else theFilms
@@ -333,7 +303,7 @@ suspend fun syncFilm(
         return false // offline/API error: keep old data and old tmdb_last_synced so it retries next time
     }
 
-    withContext(Dispatchers.IO) { fresh.updateFromTmdb(context) }
+    withContext(Dispatchers.IO) { upsertFilm(context, fresh) }
     return true
 }
 
@@ -383,32 +353,7 @@ fun getAllFavouriteFilms(context: Context): List<Film>? {
 
     try {
         db.rawQuery(query, arrayOf("0")).use { cursor ->
-            while (cursor.moveToNext()) {
-                val dateStr1 = cursor.getString(cursor.getColumnIndexOrThrow("release_date"))
-                val dateStr2 = cursor.getString(cursor.getColumnIndexOrThrow("tmdb_last_synced"))
-                val dateStr3 = cursor.getString(cursor.getColumnIndexOrThrow("watched_date"))
-                val dateStr4 = cursor.getString(cursor.getColumnIndexOrThrow("added_at"))
-
-                val film = Film(
-                    filmId = cursor.getInt(cursor.getColumnIndexOrThrow("film_id")),
-                    title = cursor.getString(cursor.getColumnIndexOrThrow("title")),
-                    originalTitle = cursor.getString(cursor.getColumnIndexOrThrow("original_title")),
-                    overview = cursor.getString(cursor.getColumnIndexOrThrow("overview")),
-                    releaseDate = LocalDate.parse(dateStr1),
-                    runtime = cursor.getInt(cursor.getColumnIndexOrThrow("runtime")),
-                    posterPath = cursor.getString(cursor.getColumnIndexOrThrow("poster_path")),
-                    tmdbStatus = cursor.getString(cursor.getColumnIndexOrThrow("tmdb_status")),
-                    tmdbLastSynced = LocalDate.parse(dateStr2),
-                    rating = cursor.getDouble(cursor.getColumnIndexOrThrow("rating")),
-                    watchStatus = cursor.getString(cursor.getColumnIndexOrThrow("watch_status")),
-                    watchedDate = dateStr3?.let { LocalDate.parse(it) },
-                    timesWatched = cursor.getInt(cursor.getColumnIndexOrThrow("times_watched")),
-                    addedAt = LocalDate.parse(dateStr4),
-                    releaseNotified = cursor.getInt(cursor.getColumnIndexOrThrow("release_notified"))
-                )
-
-                theFilms.add(film)
-            }
+            while (cursor.moveToNext()) theFilms.add(cursor.toFilm())
         }
     } catch (e: Exception) {
         Log.e("Database", "Error getting favourite films", e)

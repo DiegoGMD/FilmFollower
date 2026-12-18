@@ -234,7 +234,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(16.dp))
 
         // ---------- Account ----------
-        SettingsSection(label = stringResource(R.string.account)) {
+        ScreenSection(label = stringResource(R.string.account)) {
             SettingsFieldRow(
                 title = stringResource(R.string.username),
                 supporting = stringResource(R.string.username_support_text),
@@ -265,7 +265,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(16.dp))
 
         // ---------- Data source ----------
-        SettingsSection(label = stringResource(R.string.data_source)) {
+        ScreenSection(label = stringResource(R.string.data_source)) {
             SettingsFieldRow(
                 title = stringResource(R.string.api_text),
                 supporting = stringResource(R.string.api_support_text),
@@ -302,7 +302,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(16.dp))
 
         // ---------- Appearance ----------
-        SettingsSection(label = stringResource(R.string.appearance)) {
+        ScreenSection(label = stringResource(R.string.appearance)) {
             LanguageRow()
             Spacer(Modifier.height(8.dp))
 
@@ -340,7 +340,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(16.dp))
 
         // ---------- Import/Export Data ----------
-        SettingsSection(label = stringResource(R.string.import_export_data)) {
+        ScreenSection(label = stringResource(R.string.import_export_data)) {
             Text(stringResource(R.string.backup), fontSize = 20.sp, color = Silver)
             Text(
                 text = stringResource(R.string.backup_support_text),
@@ -391,7 +391,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(16.dp))
 
         // ---------- Credits ----------
-        SettingsSection(label = stringResource(R.string.credits)) {
+        ScreenSection(label = stringResource(R.string.credits)) {
             // Developer
             Image(
                 painter = painterResource(R.drawable.diegogmd_logo),
@@ -548,16 +548,18 @@ private fun SettingsHeader(onBackClick: () -> Unit) {
 }
 
 @Composable
-private fun SettingsSection(
+private fun ScreenSection(
     label: String,
     bleed: Boolean = false,
+    containerColor: Color = Graphite,
+    contentColor: Color = Gunmetal,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Graphite),
-        border = BorderStroke(1.dp, Gunmetal)
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        border = BorderStroke(1.dp, contentColor)
     ) {
         Column(modifier = Modifier.padding(vertical = 20.dp)) {
             Text(

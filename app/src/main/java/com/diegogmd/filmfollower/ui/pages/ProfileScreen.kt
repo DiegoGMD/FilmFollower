@@ -102,7 +102,7 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
                 ) {
                     NavigationCard(
                         label = "Statistics", modifier = Modifier.weight(1f)
-                    ) { /* Go to statistics page */ }
+                    ) { navController.navigate("StatsScreen") }
 
                     NavigationCard(
                         label = "Lists", modifier = Modifier.weight(1f)
@@ -177,26 +177,6 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
                 navController = navController,
                 onDismiss = { openedSection = null }
             )
-        }
-    }
-}
-
-@Composable
-fun StatCard(count: Int, label: String, modifier: Modifier) {
-    Card(
-        modifier = modifier.padding(8.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(text = count.toString(), style = FilmTypography.titleMedium, fontSize = 32.sp)
-            Text(text = label, style = FilmTypography.titleMedium, fontSize = 14.sp)
         }
     }
 }

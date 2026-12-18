@@ -16,6 +16,7 @@ import com.diegogmd.filmfollower.ui.pages.ProfileScreen
 import com.diegogmd.filmfollower.ui.pages.SearchScreen
 import com.diegogmd.filmfollower.ui.pages.SettingsScreen
 import com.diegogmd.filmfollower.ui.pages.ShowsScreen
+import com.diegogmd.filmfollower.ui.pages.StatsScreen
 
 @Composable
 fun AppNavHost(
@@ -47,6 +48,9 @@ fun AppNavHost(
         }
         composable("ListsScreen") {
             ListsScreen(Modifier.fillMaxSize(), navController)
+        }
+        composable("StatsScreen") {
+            StatsScreen(Modifier.fillMaxSize(), navController)
         }
         composable(
             route = "film/{filmId}",

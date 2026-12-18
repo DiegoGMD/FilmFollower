@@ -7,6 +7,7 @@ import com.diegogmd.filmfollower.model.Episode
 import com.diegogmd.filmfollower.model.Season
 import com.diegogmd.filmfollower.model.TvShow
 import com.diegogmd.filmfollower.model.responses.CreditsResponse
+import com.diegogmd.filmfollower.model.responses.EpisodeBriefResponse
 import com.diegogmd.filmfollower.model.responses.bestTrailer
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -81,5 +82,9 @@ class SearchRepository(private val api: TmdbApiService) {
 
     suspend fun getTvShowCast(id: Int): CreditsResponse {
         return api.getTvShowCast(id)
+    }
+
+    suspend fun getLastEpisodeToAir(id: Int): EpisodeBriefResponse? {
+        return api.getTvShow(showId = id).last_episode_to_air
     }
 }

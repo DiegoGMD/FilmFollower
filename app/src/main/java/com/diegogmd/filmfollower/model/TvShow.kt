@@ -79,51 +79,6 @@ class TvShow (
         return ok
     }
 
-    fun updateFromTmdb(context: Context) {
-        val db = FilmFillowerDatabase(context).writableDatabase
-        try {
-            val values = ContentValues().apply {
-                put("show_id", showId)
-                put("title", title)
-                put("original_title", originalTitle)
-                put("overview", overview)
-                put("first_air_date", firstAirDate.toString())
-                put("number_of_seasons", numberOfSeasons)
-                put("number_of_episodes", numberOfEpisodes)
-                if (rating != null) {
-                    put("rating", Math.round(rating * 10) / 10.0)
-                } else {
-                    putNull("rating")
-                }
-                put("poster_path", posterPath)
-                put("tmdb_status", tmdbStatus)
-                put("tmdb_last_synced", LocalDate.now().toString())
-                // NOT touched: watch_status, watched_date, times_watched, added_at
-            }
-            db.beginTransaction()
-            try {
-                db.update("TvShow", values, "show_id = ?", arrayOf(showId.toString()))
-
-                // genres can change on TMDB: replace the links
-                db.delete("TvShowGenre", "show_id = ?", arrayOf(showId.toString()))
-                genres.forEach { g ->
-                    val fg = ContentValues().apply {
-                        put("show_id", showId)
-                        put("genre_id", g.genreId)
-                    }
-                    db.insertWithOnConflict("TvShowGenre", null, fg, SQLiteDatabase.CONFLICT_IGNORE)
-                }
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
-            }
-        } catch (e: Exception) {
-            Log.e("Database", "Error syncing tv show", e)
-        } finally {
-            db.close()
-        }
-    }
-
     internal fun upsertInto(db: SQLiteDatabase) {
         val roundedRating = rating?.let { Math.round(it * 10) / 10.0 }
 
@@ -196,11 +151,6 @@ fun upsertTvShow(context: Context, tvShow: TvShow): Boolean {
     return ok
 }
 
-private fun Cursor.getDoubleOrNull(column: String): Double? {
-    val i = getColumnIndexOrThrow(column)
-    return if (isNull(i)) null else getDouble(i)
-}
-
 private fun Cursor.toTvShow() = TvShow(
     showId = getInt(getColumnIndexOrThrow("show_id")),
     title = getString(getColumnIndexOrThrow("title")),
@@ -209,7 +159,7 @@ private fun Cursor.toTvShow() = TvShow(
     firstAirDate = getString(getColumnIndexOrThrow("first_air_date")).toLocalDateOrPlaceholder(),
     numberOfSeasons = getInt(getColumnIndexOrThrow("number_of_seasons")),
     numberOfEpisodes = getInt(getColumnIndexOrThrow("number_of_episodes")),
-    rating = getDoubleOrNull("rating"),
+    rating = getDouble(getColumnIndexOrThrow("rating")),
     posterPath = getString(getColumnIndexOrThrow("poster_path")),
     tmdbStatus = getString(getColumnIndexOrThrow("tmdb_status")),
     tmdbLastSynced = getString(getColumnIndexOrThrow("tmdb_last_synced")).toLocalDateOrPlaceholder(),
@@ -348,10 +298,7 @@ fun setTvShowStatus(context: Context, id: Int, status: String) {
 }
 
 suspend fun syncTvShow(
-    context: Context,
-    id: Int,
-    repository: SearchRepository,
-    force: Boolean = false
+    context: Context, id: Int, repository: SearchRepository, force: Boolean = false
 ): Boolean {
     val local = withContext(Dispatchers.IO) { getTvShow(context, id) } ?: return false
     if (!local.needsSync && !force) return false
@@ -361,6 +308,7 @@ suspend fun syncTvShow(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        Log.e("Sync", "fetch failed for id=$id", e)
         return false // offline/API error: keep old data and old tmdb_last_synced so it retries next time
     }
 

@@ -12,35 +12,35 @@ import org.threeten.bp.LocalDate
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.cancellation.CancellationException
 
-class ReleaseCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+class ReleaseCheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         Log.d(
             "ReleaseCheck",
             "doWork started, enabled=${NotificationPrefs.isEnabled(applicationContext)}"
         )
-        val ctx = applicationContext
-        if (!NotificationPrefs.isEnabled(ctx)) return Result.success()
-        val db = FilmFillowerDatabase.getInstance(ctx)
+        val context = applicationContext
+        if (!NotificationPrefs.isEnabled(context)) return Result.success()
+        val db = FilmFillowerDatabase.getInstance(context)
         val today = LocalDate.now()
-        val filmsOk = checkFilms(ctx, db, today)
-        val showsOk = checkShows(ctx, db, today)
+        val filmsOk = checkFilms(context, db, today)
+        val showsOk = checkShows(context, db, today)
         return if (filmsOk && showsOk) Result.success() else Result.retry()
     }
 
     private suspend fun checkFilms(
-        ctx: Context, db: FilmFillowerDatabase, today: LocalDate
+        context: Context, db: FilmFillowerDatabase, today: LocalDate
     ): Boolean {
         val films = withContext(Dispatchers.IO) {
             db.readableDatabase.rawQuery(
                 "SELECT film_id, title, date(added_at) FROM Film " +
                         "WHERE watch_status = 'watchlist' AND release_notified = 0",
                 null
-            ).use { c ->
+            ).use { cursor ->
                 buildList {
-                    while (c.moveToNext()) add(
+                    while (cursor.moveToNext()) add(
                         Triple(
-                            c.getInt(0), c.getString(1), c.getString(2)
+                            cursor.getInt(0), cursor.getString(1), cursor.getString(2)
                         )
                     )
                 }
@@ -59,7 +59,7 @@ class ReleaseCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
                 if (release.isAfter(today)) continue
                 if (!release.isBefore(added.toLocalDateOrNull() ?: today)) {
                     val shown = NotificationHelper.show(
-                        ctx, "Out now: $title", "This film has been released.", "film/$id"
+                        context, "Out now: $title", "This film has been released.", "film/$id"
                     )
                     if (!shown) continue
                 }
@@ -80,21 +80,21 @@ class ReleaseCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
     }
 
     private suspend fun checkShows(
-        ctx: Context, db: FilmFillowerDatabase, today: LocalDate
+        context: Context, db: FilmFillowerDatabase, today: LocalDate
     ): Boolean {
         val shows = withContext(Dispatchers.IO) {
             db.readableDatabase.rawQuery(
                 "SELECT show_id, title, last_notified_episode, date(added_at) FROM TvShow " +
-                        "WHERE watch_status IN ('watchlist','watching')",
+                        "WHERE watch_status IN ('watchlist','watching'/*,'completed'*/)",
                 null
-            ).use { c ->
+            ).use { cursor ->
                 buildList {
-                    while (c.moveToNext()) add(
+                    while (cursor.moveToNext()) add(
                         arrayOf(
-                            c.getInt(0),
-                            c.getString(1),
-                            c.getString(2),
-                            c.getString(3)
+                            cursor.getInt(0),
+                            cursor.getString(1),
+                            cursor.getString(2),
+                            cursor.getString(3)
                         )
                     )
                 }
@@ -109,11 +109,15 @@ class ReleaseCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
             try {
                 val ep = tmdbApi.getTvShow(id).last_episode_to_air ?: continue
                 val key = "${ep.season_number}x${ep.episode_number}"
-                if (key == lastNotified) continue
+                val last = parseKey(lastNotified)
+                if (last != null &&
+                    (ep.season_number < last.first ||
+                            (ep.season_number == last.first && ep.episode_number <= last.second))
+                ) continue
                 val airDate = ep.air_date.toLocalDateOrNull() ?: continue
                 if (airDate.isAfter(today)) continue
                 if (!airDate.isBefore(added)) {
-                    val shown = NotificationHelper.show(ctx,
+                    val shown = NotificationHelper.show(context,
                         "New episode: $title",
                         "S${ep.season_number}E${ep.episode_number}" + (ep.name?.let { " · $it" }
                             ?: ""),
@@ -140,17 +144,17 @@ class ReleaseCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
         private const val NAME = "release_check"
         private const val NAME_NOW = "release_check_now"
 
-        fun schedule(ctx: Context) {
+        fun schedule(context: Context) {
             val req =
                 PeriodicWorkRequestBuilder<ReleaseCheckWorker>(9, TimeUnit.HOURS).setConstraints(
                         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
                     ).build()
-            WorkManager.getInstance(ctx)
+            WorkManager.getInstance(context)
                 .enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, req)
         }
 
-        fun checkNow(ctx: Context) {
-            WorkManager.getInstance(ctx).enqueueUniqueWork(
+        fun checkNow(context: Context) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
                 "release_check_now", ExistingWorkPolicy.KEEP,
                 OneTimeWorkRequestBuilder<ReleaseCheckWorker>()
                     .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -158,31 +162,38 @@ class ReleaseCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
             )
         }
 
-        fun start(ctx: Context) {
-            schedule(ctx)
-            checkNow(ctx)
+        fun start(context: Context) {
+            schedule(context)
+            checkNow(context)
         }
 
-        fun cancel(ctx: Context) {
-            WorkManager.getInstance(ctx).cancelUniqueWork(NAME)
-            WorkManager.getInstance(ctx).cancelUniqueWork(NAME_NOW)
+        fun cancel(context: Context) {
+            WorkManager.getInstance(context).cancelUniqueWork(NAME)
+            WorkManager.getInstance(context).cancelUniqueWork(NAME_NOW)
         }
     }
 }
 
-fun debugTestFilmNotifications(ctx: Context, filmId: Int) {
-    val db = FilmFillowerDatabase.getInstance(ctx).writableDatabase
+fun debugTestFilmNotifications(context: Context, filmId: Int) {
+    val db = FilmFillowerDatabase.getInstance(context).writableDatabase
     db.execSQL(
         "UPDATE Film SET added_at = '1900-01-01', release_notified = 0 WHERE film_id = ?",
         arrayOf<Any>(filmId)
     )
 }
 
-fun debugTestEpisodeNotifications(ctx: Context, showId: Int) {
-    val db = FilmFillowerDatabase.getInstance(ctx).writableDatabase
+fun debugTestEpisodeNotifications(context: Context, showId: Int) {
+    val db = FilmFillowerDatabase.getInstance(context).writableDatabase
     db.execSQL(
         "UPDATE TvShow SET added_at = '1900-01-01', last_notified_episode = NULL WHERE show_id = ?",
         arrayOf<Any>(showId)
     )
-    WorkManager.getInstance(ctx).enqueue(OneTimeWorkRequestBuilder<ReleaseCheckWorker>().build())
+    WorkManager.getInstance(context).enqueue(OneTimeWorkRequestBuilder<ReleaseCheckWorker>().build())
+}
+
+private fun parseKey(k: String?): Pair<Int, Int>? {
+    val p = k?.split("x") ?: return null
+    val s = p.getOrNull(0)?.toIntOrNull() ?: return null
+    val e = p.getOrNull(1)?.toIntOrNull() ?: return null
+    return s to e
 }
