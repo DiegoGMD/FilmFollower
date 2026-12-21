@@ -1,65 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FilmFollower (Development)</string>
     <string name="language">en-US</string>
-    <string name="title_home">Home</string>
-    <string name="title_dashboard">Dashboard</string>
-    <string name="title_notifications">Notifications</string>
-    <string name="title_shows">Shows</string>
-    <string name="title_films">Films</string>
-    <string name="title_search">Search</string>
-    <string name="title_profile">Profile</string>
-    <string name="watch_list">Watch List</string>
-    <string name="upcoming">Upcoming</string>
-    <string name="following">Following</string>
-    <string name="search_bar">Search movies &amp; TV shows</string>
+    <string name="language_long">English</string>
+    <string name="app_name">FilmFollower</string>
+
+    <!-- StartScreen -->
     <string name="welcome_text">Welcome to FilmFollower!\nTo use this app, you will need\na TMDB (The Movie Database) API key.</string>
-    <string name="save">SAVE</string>
-    <string name="choose">CHOOSE</string>
-    <string name="no_internet">No internet connection</string>
-    <string name="empty_films">No films in the watchlist</string>
-    <string name="empty_tvshows">No TV shows in the watchlist</string>
-    <string name="empty_statistics">No statistics can be calculated</string>
-    <string name="empty_lists">No lists in the database</string>
-    <string name="username">Username</string>
-    <string name="read_access_token">API Read Access Token</string>
     <string name="token_info_1">You can get the token by registering in </string>
     <string name="token_info_2">\nYou will find the key inside the API area in Settings</string>
-    <string name="about">About</string>
-    <string name="episodes">Episodes</string>
+    <string name="username">Username</string>
+    <string name="arat_text">API read access token</string>
 
-    <!-- SettingsScreen-->
+    <!-- NavigationBar -->
+    <string name="nav_bar_shows">Shows</string>
+    <string name="nav_bar_films">Films</string>
+    <string name="nav_bar_serch">Search</string>
+    <string name="nav_bar_profile">Profile</string>
+
+    <!-- MainScreens -->
+    <string name="watch_list">Watch List</string>
+    <string name="upcoming">Upcoming</string>
+    <string name="archived_shows">Archived Tv Shows</string>
+    <string name="archived_films">Archived Films</string>
+    <string name="search_bar">Search movies &amp; TV shows</string>
+    <string name="last_seen">Last Seen</string>
+    <string name="favourite_shows">Favourite Tv Shows</string>
+    <string name="favourite_films">Favourite Films</string>
+    <string name="seen_shows">Seen Tv Shows</string>
+    <string name="seen_films">Seen Films</string>
+    <string name="lists">Lists</string>
+    <string name="statistics">Statistics</string>
+    <string name="notifications_on">Notifications: ON</string>
+    <string name="notifications_off">Notifications: OFF</string>
+
+    <!-- Special Cards -->
+    <string name="empty_shows">No TV shows in the watchlist</string>
+    <string name="empty_films">No films in the watchlist</string>
+    <string name="empty_lists">No lists in the database</string>
+    <string name="empty_statistics">No statistics can be calculated</string>
+    <string name="no_internet">No internet connection</string>
+    
+    <!-- Action Buttons -->
+    <string name="accept_button">ACCEPT</string>
+    <string name="cancel_button">CANCEL</string>
+    <string name="choose_button">CHOOSE</string>
+    <string name="create_button">CREATE</string>
+    <string name="delete_button">DELETE</string>
+    <string name="dismiss_button">DISMISS</string>
+    <string name="done_button">DONE</string>
+    <string name="export_button">EXPORT</string>
+    <string name="import_button">IMPORT</string>
+    <string name="replace_button">REPLACE</string>
+    <string name="save_button">SAVE</string>
+
+    <!-- SettingsScreen -->
     <string name="settings">Settings</string>
     <string name="account">Account</string>
-    <string name="username_support_text">Shown on your profile</string>
-    <string name="username_error_text">Username can\'t be empty</string>
     <string name="data_source">Data source</string>
-    <string name="api_text">API read access token</string>
-    <string name="api_support_text">Used to load film and tv shows data</string>
-    <string name="api_error_text">Token can\'t be empty</string>
+    <string name="arat_support_text">Required to load film and TV shows data</string>
+    <string name="textfield_error">This text field can\'t be empty</string>
     <string name="hide">Hide</string>
     <string name="show">Show</string>
-    <string name="language_text">Language</string>
-    <string name="language_system">System default</string>
     <string name="appearance">Appearance</string>
+    <string name="language_text">Language</string>
+    <string name="system_default">System Default</string>
+    <string name="english_text_label">English</string>
+    <string name="spanish_text_label">Spanish</string>
+    <string name="catalan_text_label">Catalan</string>
     <string name="theme">Theme</string>
-    <string name="import_export_data">Import/Export Data</string>
-    <string name="backup">Backup</string>
-    <string name="backup_message_saved">Backup saved</string>
-    <string name="backup_message_failed">Backup failed</string>
-    <string name="backup_support_text">Save or restore your data from a file</string>
-    <string name="import_text">Import</string>
-    <string name="export_text">Export</string>
-    <string name="credits">Credits</string>
-    <string name="developer">Developer</string>
-    <string name="tmdb_credit_text">Films and shows data</string>
-    <string name="disclaimer">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
-    <string name="alert_dialog_title">Replace all data?</string>
-    <string name="alert_dialog_text">Importing replaces everything in the app (films, shows, lists and statistics) with the contents of the backup. This can\'t be undone.</string>
-    <string name="alert_dialog_message_restored">Backup restored</string>
-    <string name="alert_dialog_message_failed">Import failed: not a valid backup</string>
-    <string name="alert_dialog_button_replace">Replace</string>
-    <string name="alert_dialog_button_cancel">Cancel</string>
     <string name="theme_previews">Theme previews</string>
     <string name="theme_previews_support_text">Tap a preview to switch</string>
-    <string name="done">Done</string>
+    <string name="import_export_data">Import/Export Data</string>
+    <string name="backup">Backup</string>
+    <string name="backup_support_text">Save or restore your data from a file</string>
+    <string name="backup_message_saved">Backup saved</string>
+    <string name="backup_message_failed">Backup failed</string>
+    <string name="replace_dialog_title">Replace all data?</string>
+    <string name="replace_dialog_text">Importing replaces everything in the app (films, shows, lists and statistics) with the contents of the backup. This can\'t be undone.</string>
+    <string name="replace_dialog_message_restored">Backup restored</string>
+    <string name="replace_dialog_message_failed">Import failed: Not a valid backup</string>
+    <string name="credits">Credits</string>
+    <string name="developer">Developer</string>
+    <string name="tmdb_support_text">A popular user editable database for movies and TV shows.</string>
+    <string name="disclaimer">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+
+    <!-- ContentScreen -->
+    <string name="reload">Reload</string>
+    <string name="add_to_list">Add to list</string>
+    <string name="add_to_list_support_text">Tap a list to add or remove it</string>
+    <string name="about">About</string>
+    <string name="genres">Genres</string>
+    <string name="overview">Overview</string>
+    <string name="cast">Cast</string>
+    <string name="recommendations">Recommendations</string>
+    <string name="episodes">Episodes</string>
+    <string name="season">Season</string>
+    <string name="seen">seen</string>
+    <string name="no_browser">No browser available</string>
+    <string name="add_to_watchlist">Add it to your watchlist first</string>
+    <string name="seen_before_favourite">You should see it before setting it favourite</string>
+    <string name="no_episodes_available_in_season">No episodes available for this season</string>
+    <string name="epidode_order_dialog_title">Skip earlier episodes?</string>
+    <string name="epidode_order_dialog_text">There are earlier episodes you haven\'t seen.\nDo you want to mark this one anyway?</string>
+
+    <!-- ListsScreen -->
+    <string name="new_list">New list</string>
+    <string name="list_name">List name</string>
+    <string name="import_from_file">Import from file</string>
+    <string name="delete_list">Delete “%1$s”?</string>
+    <string name="delete_list_support_text">The list will be removed. This can\'t be undone.</string>
+    <string name="list_share">Share</string>
+    <string name="list_download">Download</string>
+    <string name="list_saved">List saved</string>
+    <string name="list_not_saved">Couldn\'t save the list</string>
+    <string name="list_erase">Erase</string>
+    <string name="list_not_erased">Couldn\'t erase the list</string>
+    <string name="list_import">List imported</string>
+    <string name="list_not_imported">Couldn\'t import. A list with that name may already exist</string>
+    <string name="list_not_created">Couldn\'t create it. That name may already exist</string>
+    <string name="changes_not_saved">Couldn\'t save the changes</string>
+    <string name="file_not_prepared">Couldn\'t prepare the file</string>
+    <string name="not_valid_list">That isn\'t a FilmFollower list file</string>
+
+    <!-- Notifications -->
+    <string name="released_episode">New episode: %1$s</string>
+    <string name="released_film">Out now: %1$s</string>
+    <string name="released_film_support_text">Get some popcorn and enjoy!</string>
 </resources>

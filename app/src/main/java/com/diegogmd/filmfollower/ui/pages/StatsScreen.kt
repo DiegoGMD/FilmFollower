@@ -15,8 +15,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.model.StatsData
 import com.diegogmd.filmfollower.model.getStats
 import com.diegogmd.filmfollower.ui.components.ScreenTopBar
@@ -34,7 +36,10 @@ fun StatsScreen(
     LaunchedEffect(Unit) { stats = withContext(Dispatchers.IO) { getStats(context) } }
 
     Column {
-        ScreenTopBar(title = "Statistics", onBackClick = { navController.popBackStack() })
+        ScreenTopBar(
+            title = stringResource(R.string.statistics),
+            onBackClick = { navController.popBackStack() }
+        )
 
         stats?.let { s ->
             Column(

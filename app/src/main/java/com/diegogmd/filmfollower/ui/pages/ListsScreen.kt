@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -47,6 +48,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.SecureStorage
 import com.diegogmd.filmfollower.ui.components.CarouselCard
 import com.diegogmd.filmfollower.ui.components.DialogButton
@@ -90,7 +92,7 @@ fun ListsScreen(
             viewModel.readImportFile(context, uri) {
                 Toast.makeText(
                     context,
-                    "That isn't a FilmFollower list file",
+                    R.string.not_valid_list,
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -106,7 +108,7 @@ fun ListsScreen(
             viewModel.saveListToUri(context, listId, uri) { ok ->
                 Toast.makeText(
                     context,
-                    if (ok) "List saved" else "Couldn't save the list",
+                    if (ok) R.string.list_saved else R.string.list_not_saved,
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -115,7 +117,7 @@ fun ListsScreen(
 
     Column {
         ListsHeader(
-            onBackClick = {navController.navigate("ProfileScreen")},
+            onBackClick = { navController.popBackStack() },
             onAddClick = { showCreateDialog = true },
             onImportClick = { importLauncher.launch(arrayOf("*/*")) }
         )
@@ -163,7 +165,7 @@ fun ListsScreen(
                             if (!ok) {
                                 Toast.makeText(
                                     context,
-                                    "Couldn't save the changes",
+                                    R.string.changes_not_saved,
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -178,7 +180,7 @@ fun ListsScreen(
                             } else {
                                 Toast.makeText(
                                     context,
-                                    "Couldn't prepare the file",
+                                    R.string.file_not_prepared,
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -199,7 +201,7 @@ fun ListsScreen(
                             } else {
                                 Toast.makeText(
                                     context,
-                                    "Couldn't delete the list",
+                                    R.string.list_not_erased,
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -221,9 +223,9 @@ fun ListsScreen(
                         Toast.makeText(
                             context,
                             if (ok) {
-                                "List imported"
+                                R.string.list_import
                             } else {
-                                "Couldn't import. A list with that name may already exist"
+                                R.string.list_not_imported
                             },
                             Toast.LENGTH_SHORT
                         ).show()
@@ -243,7 +245,7 @@ private fun ListsHeader(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    ScreenTopBar(title = "Lists", onBackClick = onBackClick) {
+    ScreenTopBar(title = stringResource(R.string.lists), onBackClick = onBackClick) {
         Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
@@ -253,11 +255,11 @@ private fun ListsHeader(
                 Icon(Icons.Default.Add, contentDescription = "Add", modifier = Modifier.size(32.dp))
             }
             StyledDropdownMenu(expanded = expanded, onDismiss = { expanded = false }) {
-                MenuItem(Icons.Default.Add, "New list") {
+                MenuItem(Icons.Default.Add, stringResource(R.string.new_list)) {
                     expanded = false
                     onAddClick()
                 }
-                MenuItem(Icons.Default.Share, "Import from file") {
+                MenuItem(Icons.Default.Share, stringResource(R.string.import_from_file)) {
                     expanded = false
                     onImportClick()
                 }
@@ -282,41 +284,46 @@ private fun CreateListDialog(
 ) {
     var name by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    val notCreatedText = stringResource(R.string.list_not_created)
 
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("New list") }, text = {
-        OutlinedTextField(value = name,
-            onValueChange = {
-                name = it
-                error = null
-            },
-            isError = error != null,
-            label = { Text("List name") },
-            supportingText = {
-                error?.let { Text(it, color = Color.Red) }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next
-            ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedBorderColor = MaterialTheme.colorScheme.secondaryContainer,
-                errorBorderColor = Color.Red,
-                focusedLabelColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedLabelColor = MaterialTheme.colorScheme.secondaryContainer,
-                cursorColor = MaterialTheme.colorScheme.onSurface,
-                errorTextColor = Color.Red
-            ),
-            textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface)
-        )
-    }, confirmButton = {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.new_list)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = {
+                    name = it
+                    error = null
+                },
+                isError = error != null,
+                label = { Text(stringResource(R.string.list_name)) },
+                supportingText = {
+                    error?.let { Text(it, color = Color.Red) }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next
+                ),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.secondaryContainer,
+                    errorBorderColor = Color.Red,
+                    focusedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.secondaryContainer,
+                    cursorColor = MaterialTheme.colorScheme.onSurface,
+                    errorTextColor = Color.Red
+                ),
+                textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface)
+            )
+        }, confirmButton = {
         DialogButton(
-            text = "Create",
+            text = stringResource(R.string.create_button),
             enabled = name.isNotBlank(),
             onClick = {
                 onCreate(name.trim()) { ok ->
-                    if (!ok) error = "Couldn't create it. That name may already exist"
+                    if (!ok) error = notCreatedText // Error
                 }
             }
         )
@@ -329,7 +336,7 @@ private fun CreateListDialog(
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
-        ) { Text("Cancel") }
+        ) { Text(stringResource(R.string.cancel_button)) }
     })
 }
 

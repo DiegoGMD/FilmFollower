@@ -48,8 +48,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -119,6 +117,7 @@ import com.diegogmd.filmfollower.model.unsetFavouriteTvShow
 import com.diegogmd.filmfollower.ui.components.CardActionButton
 import com.diegogmd.filmfollower.ui.components.CastCard
 import com.diegogmd.filmfollower.ui.components.ContentCard
+import com.diegogmd.filmfollower.ui.components.DialogButton
 import com.diegogmd.filmfollower.ui.components.EpisodeContentCard
 import com.diegogmd.filmfollower.ui.components.MediaType
 import com.diegogmd.filmfollower.ui.components.MenuItem
@@ -148,7 +147,7 @@ private fun openCastMember(context: Context, personId: Int) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.themoviedb.org/person/$personId"))
     try {
         context.startActivity(intent)
-    } catch (e: ActivityNotFoundException) {
+    } catch (e: ActivityNotFoundException) { // what if i have no internet?
         Toast.makeText(context, "No browser available", Toast.LENGTH_SHORT).show()
     }
 }
@@ -689,7 +688,7 @@ private fun ContentHeader(
                     ) {
                         MenuItem(
                             icon = Icons.Default.Refresh,
-                            text = "Reload",
+                            text = stringResource(R.string.reload),
                             onClick = {
                                 expanded = false
                                 onReloadClick()
@@ -697,7 +696,7 @@ private fun ContentHeader(
                         )
                         MenuItem(
                             icon = Icons.Default.Add,
-                            text = "Add to list",
+                            text = stringResource(R.string.add_to_list),
                             onClick = {
                                 expanded = false
                                 onAddToListClick()
@@ -1039,7 +1038,7 @@ private fun EpisodesTab(
 
         else -> LazyColumn(
             modifier = modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(8.dp),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(seasons, key = { it.seasonNumber }) { season ->
@@ -1086,7 +1085,7 @@ private fun SeasonDropdown(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp),
+            .padding(horizontal = 8.dp),
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer)
     ) {
@@ -1104,7 +1103,7 @@ private fun SeasonDropdown(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "$watched / $total watched",
+                    text = "$watched / $total " + stringResource(R.string.seen),
                     fontSize = 14.sp,
                 )
             }
@@ -1121,11 +1120,6 @@ private fun SeasonDropdown(
             )
         }
 
-        // TODO:
-        //  I want to make a pop-up message when you set "seen" an episode
-        //  that is not the next one you should see. Do not block,
-        //  make the warning before making it "seen"
-
         AnimatedVisibility(visible = expanded) {
             Column {
                 HorizontalDivider()
@@ -1138,7 +1132,7 @@ private fun SeasonDropdown(
                     ) { CircularProgressIndicator() }
 
                     episodes.isEmpty() -> Text(
-                        text = "No episodes available for this season",
+                        text = stringResource(R.string.no_episodes_available_in_season),
                         fontSize = 20.sp,
                         textAlign = TextAlign.Center,
                         style = FilmTypography.titleMedium,
@@ -1151,7 +1145,8 @@ private fun SeasonDropdown(
                         EpisodeContentCard(
                             episode = episode,
                             isShowScreen = false,
-                            onChanged = onSeasonChanged
+                            onChanged = onSeasonChanged,
+                            onToggleRequest = onEpisodeClick
                         )
                     }
                 }
@@ -1160,45 +1155,20 @@ private fun SeasonDropdown(
     }
 }
 
-// Not working as intended, doesn't pop up/appear when you skip an episode
 @Composable
 private fun OutOfOrderEpisodeDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        modifier = Modifier.border(1.dp, Gunmetal, RoundedCornerShape(12.dp)),
-        shape = RoundedCornerShape(12.dp),
+    AlertDialog(modifier = Modifier.border(1.dp, Gunmetal, RoundedCornerShape(12.dp)),
         onDismissRequest = onDismiss,
-        containerColor = Graphite,
-        titleContentColor = Silver,
-        textContentColor = Silver.copy(alpha = 0.7f),
-        title = { Text("Not the next episode") },
-        text = {
-            Text("There are earlier episodes you haven't marked as watched. Do you want to mark this one anyway?")
-        },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Silver,
-                    contentColor = Graphite
-                ),
-                modifier = Modifier.height(48.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) { Text("Mark anyway", color = Graphite) }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Silver,
-                    contentColor = Graphite
-                ),
-                modifier = Modifier.height(48.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) { Text("Cancel", color = Graphite) }
-        }
+        containerColor = MaterialTheme.colorScheme.primary,
+        titleContentColor = MaterialTheme.colorScheme.onPrimary,
+        textContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+        title = { Text(stringResource(R.string.epidode_order_dialog_title)) },
+        text = { Text(stringResource(R.string.epidode_order_dialog_text)) },
+        confirmButton = { DialogButton(stringResource(R.string.accept_button), onConfirm) },
+        dismissButton = { DialogButton(stringResource(R.string.cancel_button), onDismiss) }
     )
 }
 
@@ -1255,7 +1225,7 @@ private fun ListsSheet(
                 .fillMaxWidth()
         ) {
             Text(
-                text = "Add to list",
+                text = stringResource(R.string.add_to_list),
                 fontSize = 24.sp,
                 modifier = Modifier.padding(horizontal = 24.dp)
             )
@@ -1331,7 +1301,7 @@ private fun ListsSheet(
                 ),
                 shape = RoundedCornerShape(24.dp)
             ) {
-                Text(stringResource(R.string.done), fontSize = 16.sp)
+                Text(stringResource(R.string.done_button), fontSize = 16.sp)
             }
         }
     }

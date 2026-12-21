@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +55,8 @@ import com.diegogmd.filmfollower.model.getAllFavouriteFilms
 import com.diegogmd.filmfollower.model.getAllFavouriteTvShows
 import com.diegogmd.filmfollower.model.getAllFilmStatus
 import com.diegogmd.filmfollower.model.getAllTvShowStatus
+import com.diegogmd.filmfollower.model.getRecentlySeenFilms
+import com.diegogmd.filmfollower.model.getRecentlyWatchedTvShows
 import com.diegogmd.filmfollower.ui.components.CarouselCard
 import com.diegogmd.filmfollower.ui.components.ScreenTopBar
 import com.diegogmd.filmfollower.ui.components.toCardUi
@@ -66,8 +70,18 @@ import com.diegogmd.filmfollower.util.debugTestFilmNotifications
 fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
     val context = LocalContext.current
     var refreshTick by remember { mutableIntStateOf(0) }
-    val lastSeenContent =
-        remember(refreshTick) { getAllFavouriteFilms(context)?.map { it.toCardUi() } }
+    val lastSeenContent = remember(refreshTick) {
+        val films = getRecentlySeenFilms(context)
+            .map { it.watchedDate.toString() to it.toCardUi() }
+        val shows = getRecentlyWatchedTvShows(context)
+            .map { (show, date) -> date to show.toCardUi() }
+
+        (films + shows)
+            .sortedByDescending { it.first }   // ISO dates sort correctly as strings
+            .take(20)
+            .map { it.second }
+            .ifEmpty { null }
+    }
     val favouriteFilms =
         remember(refreshTick) { getAllFavouriteFilms(context)?.map { it.toCardUi() } }
     val favouriteShows =
@@ -82,14 +96,16 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
         SecureStorage.getUsername(context)?.let { ProfileHeader(it, navController, context) }
 
         LazyColumn(modifier = Modifier.weight(1f)) {
-            // TODO:
-            //  I want it to be a list of all the last seen content (episodes and films)
-            //  If an episode is recently seen, do not episode, do the show
             if (lastSeenContent != null) {
                 item {
                     CarouselCard(
-                        "Last Seen", lastSeenContent.count(), lastSeenContent, navController
-                    ) { refreshTick++ }
+                        title = stringResource(R.string.last_seen),
+                        itemCount = lastSeenContent.count(),
+                        content = lastSeenContent,
+                        navController = navController,
+                        onChanged = { refreshTick++ },
+                        onClick = { openedSection = "Last Seen" }
+                    )
                 }
             }
 
@@ -101,11 +117,11 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     NavigationCard(
-                        label = "Statistics", modifier = Modifier.weight(1f)
+                        label = stringResource(R.string.statistics), modifier = Modifier.weight(1f)
                     ) { navController.navigate("StatsScreen") }
 
                     NavigationCard(
-                        label = "Lists", modifier = Modifier.weight(1f)
+                        label = stringResource(R.string.lists), modifier = Modifier.weight(1f)
                     ) { navController.navigate("ListsScreen") }
                 }
             }
@@ -113,7 +129,7 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
             if (favouriteFilms != null) {
                 item {
                     CarouselCard(
-                        title = "Favourite Films",
+                        title = stringResource(R.string.favourite_films),
                         itemCount = favouriteFilms.count(),
                         content = favouriteFilms,
                         navController = navController,
@@ -125,7 +141,7 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
             if (favouriteShows != null) {
                 item {
                     CarouselCard(
-                        title = "Favourite Tv Shows",
+                        title = stringResource(R.string.favourite_shows),
                         itemCount = favouriteShows.count(),
                         content = favouriteShows,
                         navController = navController,
@@ -137,7 +153,7 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
             if (seenFilms != null) {
                 item {
                     CarouselCard(
-                        title = "Seen Films",
+                        title = stringResource(R.string.seen_films),
                         itemCount = seenFilms.count(),
                         content = seenFilms,
                         navController = navController,
@@ -149,7 +165,7 @@ fun ProfileScreen(modifier: Modifier, navController: NavHostController) {
             if (seenShows != null) {
                 item {
                     CarouselCard(
-                        title = "Seen Tv Shows",
+                        title = stringResource(R.string.seen_shows),
                         itemCount = seenShows.count(),
                         content = seenShows,
                         navController = navController,
@@ -238,7 +254,7 @@ private fun ProfileHeader(
         title = username,
         titleMaxLines = 3
     ) {
-        // Notificaciones (izquierda)
+        // Notification (left)
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
@@ -252,20 +268,34 @@ private fun ProfileHeader(
                             NotificationPrefs.setEnabled(context, false)
                             ReleaseCheckWorker.cancel(context)
                         }
+
                         systemAllows() -> turnOn()
-                        Build.VERSION.SDK_INT >= 33 && activity != null &&
-                                ActivityCompat.shouldShowRequestPermissionRationale(
-                                    activity, Manifest.permission.POST_NOTIFICATIONS
-                                ) -> launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        Build.VERSION.SDK_INT >= 33 && activity != null && ActivityCompat.shouldShowRequestPermissionRationale(
+                            activity, Manifest.permission.POST_NOTIFICATIONS
+                        ) -> launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+
                         else -> context.startActivity(
-                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(
+                                    Settings.EXTRA_APP_PACKAGE,
+                                    context.packageName
+                                )
                         )
                     }
 
-                    if (notificationsOn) {
+                    if (notificationsOn) { // notifications on
                         debugTestFilmNotifications(context, filmId = 11)
                         debugTestEpisodeNotifications(context, showId = 31911)
+                        Toast
+                            .makeText(
+                                context, R.string.notifications_on, Toast.LENGTH_SHORT
+                            )
+                            .show()
+                    } else if (!notificationsOn) { // notifications off
+                        Toast
+                            .makeText(
+                                context, R.string.notifications_off, Toast.LENGTH_SHORT
+                            )
+                            .show()
                     }
                 },
             contentAlignment = Alignment.Center
@@ -279,7 +309,7 @@ private fun ProfileHeader(
             )
         }
 
-        // Settings (derecha)
+        // Settings (right)
         Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)

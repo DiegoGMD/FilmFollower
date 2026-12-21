@@ -237,16 +237,15 @@ fun SettingsScreen(
         ScreenSection(label = stringResource(R.string.account)) {
             SettingsFieldRow(
                 title = stringResource(R.string.username),
-                supporting = stringResource(R.string.username_support_text),
                 value = username,
                 onValueChange = {
                     username = it
                     usernameError = it.isBlank()
                 },
                 isError = usernameError,
-                errorText = stringResource(R.string.username_error_text),
+                errorText = stringResource(R.string.textfield_error),
                 imeAction = ImeAction.Next,
-                saveLabel = stringResource(id = R.string.save),
+                saveLabel = stringResource(id = R.string.save_button),
                 onSave = {
                     val valid = username.isNotBlank()
                     usernameError = !valid
@@ -267,15 +266,15 @@ fun SettingsScreen(
         // ---------- Data source ----------
         ScreenSection(label = stringResource(R.string.data_source)) {
             SettingsFieldRow(
-                title = stringResource(R.string.api_text),
-                supporting = stringResource(R.string.api_support_text),
+                title = stringResource(R.string.arat_text),
+                supporting = stringResource(R.string.arat_support_text),
                 value = apiToken,
                 onValueChange = {
                     apiToken = it
                     apiTokenError = it.isBlank()
                 },
                 isError = apiTokenError,
-                errorText = stringResource(R.string.api_support_text),
+                errorText = stringResource(R.string.textfield_error),
                 imeAction = ImeAction.Done,
                 keyboardType = KeyboardType.Password,
                 visualTransformation = if (showToken) VisualTransformation.None
@@ -288,7 +287,7 @@ fun SettingsScreen(
                         )
                     }
                 },
-                saveLabel = stringResource(id = R.string.save),
+                saveLabel = stringResource(id = R.string.save_button),
                 onSave = {
                     val valid = apiToken.isNotBlank()
                     apiTokenError = !valid
@@ -332,7 +331,7 @@ fun SettingsScreen(
                         contentColor = Graphite
                     )
                 ) {
-                    Text(stringResource(id = R.string.choose), fontSize = 16.sp)
+                    Text(stringResource(id = R.string.choose_button), fontSize = 16.sp)
                 }
             }
         }
@@ -367,7 +366,7 @@ fun SettingsScreen(
                     ),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Text(stringResource(R.string.import_text), fontSize = 16.sp)
+                    Text(stringResource(R.string.import_button), fontSize = 16.sp)
                 }
 
                 Button(
@@ -383,7 +382,7 @@ fun SettingsScreen(
                     ),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Text(stringResource(R.string.export_text), fontSize = 16.sp)
+                    Text(stringResource(R.string.export_button), fontSize = 16.sp)
                 }
             }
         }
@@ -426,16 +425,16 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             Text("The Movie Database", fontSize = 20.sp, color = Silver)
             Text(
-                stringResource(R.string.tmdb_credit_text),
+                stringResource(R.string.tmdb_support_text),
                 fontSize = 14.sp,
                 color = Silver.copy(alpha = 0.7f)
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(30.dp))
 
             Text(
                 text = stringResource(R.string.disclaimer),
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 lineHeight = 16.sp,
                 color = Silver.copy(alpha = 0.7f)
             )
@@ -459,9 +458,9 @@ fun SettingsScreen(
                 containerColor = Graphite,
                 titleContentColor = Silver,
                 textContentColor = Silver.copy(alpha = 0.7f),
-                title = { Text(stringResource(R.string.alert_dialog_title)) },
+                title = { Text(stringResource(R.string.replace_dialog_title)) },
                 text = {
-                    Text(stringResource(R.string.alert_dialog_text))
+                    Text(stringResource(R.string.replace_dialog_text))
                 },
                 confirmButton = {
                     TextButton(
@@ -473,7 +472,7 @@ fun SettingsScreen(
                                 }
                                 Toast.makeText(
                                     context,
-                                    if (success) R.string.alert_dialog_message_restored else R.string.alert_dialog_message_failed,
+                                    if (success) R.string.replace_dialog_message_restored else R.string.replace_dialog_message_failed,
                                     Toast.LENGTH_LONG
                                 ).show()
                             }
@@ -482,7 +481,7 @@ fun SettingsScreen(
                         ), modifier = Modifier.height(48.dp), shape = RoundedCornerShape(16.dp)
                     ) {
                         Text(
-                            stringResource(R.string.alert_dialog_button_replace), color = Graphite
+                            stringResource(R.string.replace_button), color = Graphite
                         )
                     }
                 },
@@ -492,7 +491,7 @@ fun SettingsScreen(
                             containerColor = Silver, contentColor = Graphite
                         ), modifier = Modifier.height(48.dp), shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text(stringResource(R.string.alert_dialog_button_cancel), color = Graphite)
+                        Text(stringResource(R.string.cancel_button), color = Graphite)
                     }
                 })
         }
@@ -581,10 +580,10 @@ private fun ScreenSection(
 @Composable
 private fun LanguageRow() {
     val languages = listOf(
-        LanguageOption("", stringResource(R.string.language_system)), // follow phone
-        LanguageOption("en", "English"),
-        LanguageOption("es", "Español"),
-        LanguageOption("ca", "Català")
+        LanguageOption("", stringResource(R.string.system_default)), // follow phone
+        LanguageOption("en", stringResource(R.string.english_text_label)),
+        LanguageOption("es", stringResource(R.string.spanish_text_label)),
+        LanguageOption("ca", stringResource(R.string.catalan_text_label))
     )
 
     var expanded by remember { mutableStateOf(false) }
@@ -619,7 +618,7 @@ private fun LanguageRow() {
                     contentColor = Graphite
                 )
             ) {
-                Text(stringResource(R.string.choose), fontSize = 16.sp)
+                Text(stringResource(R.string.choose_button), fontSize = 16.sp)
             }
 
             DropdownMenu(
@@ -822,7 +821,7 @@ private fun ThemePreviewSheet(
                 ),
                 shape = RoundedCornerShape(24.dp)
             ) {
-                Text(stringResource(R.string.done), fontSize = 16.sp)
+                Text(stringResource(R.string.done_button), fontSize = 16.sp)
             }
         }
     }
@@ -831,7 +830,7 @@ private fun ThemePreviewSheet(
 @Composable
 private fun SettingsFieldRow(
     title: String,
-    supporting: String,
+    supporting: String? = null,
     value: String,
     onValueChange: (String) -> Unit,
     isError: Boolean,
@@ -846,7 +845,9 @@ private fun SettingsFieldRow(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(title, fontSize = 20.sp, color = Silver)
-        Text(supporting, fontSize = 14.sp, color = Silver.copy(alpha = 0.7f))
+        supporting?.let {
+            Text(supporting, fontSize = 14.sp, color = Silver.copy(alpha = 0.7f))
+        }
 
         Spacer(Modifier.height(12.dp))
 
@@ -863,9 +864,6 @@ private fun SettingsFieldRow(
                 isError = isError,
                 visualTransformation = visualTransformation,
                 trailingIcon = trailing,
-                supportingText = if (isError) {
-                    { Text(errorText, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                } else null,
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -892,6 +890,17 @@ private fun SettingsFieldRow(
             ) {
                 Text(text = saveLabel, fontSize = 16.sp)
             }
+        }
+
+        if (isError) {
+            Text(
+                text = errorText,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+            )
         }
     }
 }

@@ -34,6 +34,7 @@ object NotificationHelper {
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
+    // Pending: Once you click the notification open the content's ContentScreen
     @SuppressLint("MissingPermission")
     fun show(ctx: Context, title: String, text: String, route: String): Boolean {
         if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled()) {

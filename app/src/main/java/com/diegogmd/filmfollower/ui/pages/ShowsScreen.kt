@@ -147,7 +147,7 @@ private fun EpisodeList(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                     Text(
-                        text = "Archived TV Shows",
+                        text = stringResource(R.string.archived_shows),
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                     HorizontalDivider(

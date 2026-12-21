@@ -53,7 +53,6 @@ import com.diegogmd.filmfollower.ui.theme.DarkCoffee
 import com.diegogmd.filmfollower.ui.theme.FilmTypography
 import com.diegogmd.filmfollower.ui.theme.LightCaramel
 import com.diegogmd.filmfollower.ui.theme.OliveWood
-import com.diegogmd.filmfollower.ui.theme.Silver
 
 @Composable
 fun StartScreen(modifier: Modifier, navController: NavHostController) {
@@ -64,8 +63,7 @@ fun StartScreen(modifier: Modifier, navController: NavHostController) {
     val (apiReadAccessTokenError, setApiReadAccessTokenError) = remember { mutableStateOf(false) }
 
     val linkText = buildAnnotatedString {
-        // stringResource(id = R.string.welcome_text)
-        append("You can get the token by registering in ")
+        append(stringResource(id = R.string.token_info_1))
         withLink(
             LinkAnnotation.Url(
                 url = "https://www.themoviedb.org/",
@@ -80,14 +78,14 @@ fun StartScreen(modifier: Modifier, navController: NavHostController) {
         ) {
             append("TMDB")
         }
-        append("\nYou will find the key inside the API area in Settings")
+        append(stringResource(id = R.string.token_info_2))
     }
 
     val CourierPrimeFont = FontFamily(
         Font(R.font.courierprime_bold)
     )
 
-    wallpaper()
+    Wallpaper()
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -125,7 +123,12 @@ fun StartScreen(modifier: Modifier, navController: NavHostController) {
                 setUsernameError(it.isEmpty())
             },
             isError = usernameError,
-            label = { stringResource(id = R.string.username) },
+            label = {
+                Text(
+                    text = stringResource(id = R.string.username),
+                    color = if (usernameError) Color.Red else if (username.isNotEmpty()) DarkCoffee else OliveWood
+                )
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 30.dp),
@@ -152,7 +155,12 @@ fun StartScreen(modifier: Modifier, navController: NavHostController) {
                 setApiReadAccessTokenError(it.isEmpty())
             },
             isError = apiReadAccessTokenError,
-            label = { stringResource(id = R.string.read_access_token) },
+            label = {
+                Text(
+                    text = stringResource(id = R.string.arat_text),
+                    color = if (usernameError) Color.Red else if (username.isNotEmpty()) DarkCoffee else OliveWood
+                )
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 30.dp),
@@ -196,7 +204,7 @@ fun StartScreen(modifier: Modifier, navController: NavHostController) {
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
         ) {
             Text(
-                text = stringResource(id = R.string.save),
+                text = stringResource(id = R.string.save_button),
                 fontSize = 20.sp,
                 textAlign = TextAlign.Center,
                 fontFamily = CourierPrimeFont
@@ -215,7 +223,7 @@ fun StartScreen(modifier: Modifier, navController: NavHostController) {
 }
 
 @Composable
-fun wallpaper() {
+fun Wallpaper() {
     Image(
         painter = painterResource(id = R.drawable.filmfollower_wallpaper),
         contentDescription = "background image",

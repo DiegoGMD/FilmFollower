@@ -16,7 +16,6 @@ interface TmdbApiService {
     suspend fun searchMulti(
         @Query("query") query: String,
         @Query("include_adult") includeAdult: Boolean = false,
-        @Query("language") language: String = "en-US",
         @Query("page") page: Int = 1
     ): MultiSearchResponse
 

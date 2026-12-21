@@ -37,6 +37,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -179,16 +180,16 @@ private fun ListOptionsMenu(
         }
 
         StyledDropdownMenu(expanded = expanded, onDismiss = { expanded = false }) {
-            MenuItem(Icons.Default.Share, "Share") {
+            MenuItem(Icons.Default.Share, stringResource(R.string.list_share)) {
                 expanded = false
                 onShare()
             }
-            MenuItem(Icons.Default.Download, "Download") {
+            MenuItem(Icons.Default.Download, stringResource(R.string.list_download)) {
                 expanded = false
                 onDownload()
             }
             if (canDelete) { // hidden for the favourite lists (list_id 0 and 1)
-                MenuItem(Icons.Default.Delete, "Erase") {
+                MenuItem(Icons.Default.Delete, stringResource(R.string.list_erase)) {
                     expanded = false
                     onDelete()
                 }
@@ -266,10 +267,10 @@ private fun DeleteListDialog(
         containerColor = MaterialTheme.colorScheme.primary,
         titleContentColor = MaterialTheme.colorScheme.onPrimary,
         textContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
-        title = { Text("Delete \"$title\"?") },
-        text = { Text("The list and all of its items will be removed. This can't be undone.") },
-        confirmButton = { DialogButton("Delete", onConfirm) },
-        dismissButton = { DialogButton("Cancel", onDismiss) }
+        title = { Text(stringResource(R.string.delete_list, title)) },
+        text = { Text(stringResource(R.string.delete_list_support_text)) },
+        confirmButton = { DialogButton(stringResource(R.string.delete_button), onConfirm) },
+        dismissButton = { DialogButton(stringResource(R.string.dismiss_button), onDismiss) }
     )
 }
 

@@ -2,7 +2,9 @@ package com.diegogmd.filmfollower.util
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.ui.res.stringResource
 import androidx.work.*
+import com.diegogmd.filmfollower.R
 import com.diegogmd.filmfollower.data.local.FilmFillowerDatabase
 import com.diegogmd.filmfollower.data.local.remote.tmdbApi
 import com.diegogmd.filmfollower.model.responses.toLocalDateOrNull
@@ -59,7 +61,10 @@ class ReleaseCheckWorker(context: Context, params: WorkerParameters) : Coroutine
                 if (release.isAfter(today)) continue
                 if (!release.isBefore(added.toLocalDateOrNull() ?: today)) {
                     val shown = NotificationHelper.show(
-                        context, "Out now: $title", "This film has been released.", "film/$id"
+                        context,
+                        context.getString(R.string.released_film, title),
+                        context.getString(R.string.released_film_support_text),
+                        "film/$id"
                     )
                     if (!shown) continue
                 }
@@ -118,7 +123,7 @@ class ReleaseCheckWorker(context: Context, params: WorkerParameters) : Coroutine
                 if (airDate.isAfter(today)) continue
                 if (!airDate.isBefore(added)) {
                     val shown = NotificationHelper.show(context,
-                        "New episode: $title",
+                        context.getString(R.string.released_episode, title),
                         "S${ep.season_number}E${ep.episode_number}" + (ep.name?.let { " · $it" }
                             ?: ""),
                         "show/$id")

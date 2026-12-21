@@ -297,6 +297,33 @@ fun setTvShowStatus(context: Context, id: Int, status: String) {
     }
 }
 
+fun getRecentlyWatchedTvShows(context: Context, limit: Int = 20): List<Pair<TvShow, String>> {
+    val db = FilmFillowerDatabase(context).readableDatabase
+    val result = mutableListOf<Pair<TvShow, String>>()
+    try {
+        db.rawQuery(
+            """
+            SELECT TvShow.*, MAX(Episode.watched_date) AS last_watched
+            FROM TvShow
+            INNER JOIN Episode ON Episode.show_id = TvShow.show_id
+            WHERE Episode.watched_date IS NOT NULL AND Episode.season_number > 0
+            GROUP BY TvShow.show_id
+            ORDER BY last_watched DESC
+            LIMIT ?
+            """.trimIndent(),
+            arrayOf(limit.toString())
+        ).use { c ->
+            val lastIdx = c.getColumnIndexOrThrow("last_watched")
+            while (c.moveToNext()) result.add(c.toTvShow() to c.getString(lastIdx))
+        }
+    } catch (e: Exception) {
+        Log.e("Database", "Error getting recently watched shows", e)
+    } finally {
+        db.close()
+    }
+    return result
+}
+
 suspend fun syncTvShow(
     context: Context, id: Int, repository: SearchRepository, force: Boolean = false
 ): Boolean {

@@ -131,7 +131,7 @@ private fun FilmList(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                     Text(
-                        text = "Archived TV Shows",
+                        text = stringResource(R.string.archived_films),
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                     HorizontalDivider(

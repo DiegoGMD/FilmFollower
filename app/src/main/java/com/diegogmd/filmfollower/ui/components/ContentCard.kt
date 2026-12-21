@@ -532,7 +532,7 @@ fun EmptyContentCard(modifier: Modifier = Modifier, type: Int?) {
             if (type == 1) {
                 stringResource(R.string.empty_films)
             } else if (type == 2) {
-                stringResource(R.string.empty_tvshows)
+                stringResource(R.string.empty_shows)
             } else if (type == 3) {
                 stringResource(R.string.empty_statistics)
             } else if (type == 4) {
@@ -602,9 +602,10 @@ fun EpisodeContentCard(
     modifier: Modifier = Modifier,
     isShowScreen: Boolean = true,
     onClick: (Episode) -> Unit = {},
-    onChanged: () -> Unit = {}
+    onChanged: () -> Unit = {},
+    onToggleRequest: ((Episode) -> Unit)? = null
 ) {
-    val cardAction = rememberEpisodeCardAction(episode, onChanged)
+    val cardAction = rememberEpisodeCardAction(episode, onChanged, onToggleRequest)
     if (isShowScreen) {
         EpisodeContentCardLarge(episode, modifier, cardAction, onClick)
     } else {
@@ -719,7 +720,7 @@ private fun EpisodeContentCardCompacted(
 
 @Composable
 fun rememberEpisodeCardAction(
-    episode: Episode, onChanged: () -> Unit = {}
+    episode: Episode, onChanged: () -> Unit = {}, onToggleRequest: ((Episode) -> Unit)? = null
 ): CardAction {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -737,22 +738,26 @@ fun rememberEpisodeCardAction(
         activeDescription = "Seen",
         inactiveDescription = "Not seen"
     ) {
-        val newWatched = !watched
-        scope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                if (newWatched) {
-                    setEpisodeWatched(
-                        context, episode.showId, episode.seasonNumber, episode.episodeNumber
-                    )
-                } else {
-                    setEpisodeUnwatched(
-                        context, episode.showId, episode.seasonNumber, episode.episodeNumber
-                    )
+        if (onToggleRequest != null) {
+            onToggleRequest(episode)
+        } else {
+            val newWatched = !watched
+            scope.launch {
+                val ok = withContext(Dispatchers.IO) {
+                    if (newWatched) {
+                        setEpisodeWatched(
+                            context, episode.showId, episode.seasonNumber, episode.episodeNumber
+                        )
+                    } else {
+                        setEpisodeUnwatched(
+                            context, episode.showId, episode.seasonNumber, episode.episodeNumber
+                        )
+                    }
                 }
-            }
-            if (ok) {
-                watched = newWatched
-                onChanged()
+                if (ok) {
+                    watched = newWatched
+                    onChanged()
+                }
             }
         }
     }

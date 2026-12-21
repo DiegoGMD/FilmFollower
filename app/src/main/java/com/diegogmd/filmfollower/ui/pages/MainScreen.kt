@@ -32,10 +32,10 @@ data class NavItem(
 )
 
 val navItems = listOf(
-    NavItem(route = "ShowsScreen", icon = R.drawable.ic_shows_24dp, R.string.title_shows),
-    NavItem(route = "FilmsScreen", icon = R.drawable.ic_films_24dp, R.string.title_films),
-    NavItem(route = "SearchScreen", icon = R.drawable.ic_search_24dp, R.string.title_search),
-    NavItem(route = "ProfileScreen", icon = R.drawable.ic_profile_24dp, R.string.title_profile)
+    NavItem(route = "ShowsScreen", icon = R.drawable.ic_shows_24dp, R.string.nav_bar_shows),
+    NavItem(route = "FilmsScreen", icon = R.drawable.ic_films_24dp, R.string.nav_bar_films),
+    NavItem(route = "SearchScreen", icon = R.drawable.ic_search_24dp, R.string.nav_bar_serch),
+    NavItem(route = "ProfileScreen", icon = R.drawable.ic_profile_24dp, R.string.nav_bar_profile)
 )
 
 @Composable

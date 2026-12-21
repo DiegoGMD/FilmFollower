@@ -1,66 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FilmFollower (Development)</string>
     <string name="language">ca-ES</string>
-    <string name="title_home">Inici</string>
-    <string name="title_dashboard">Panell de Control</string>
-    <string name="title_notifications">Notificacions</string>
-    <string name="title_shows">Sèries</string>
-    <string name="title_films">Pel·lícules</string>
-    <string name="title_search">Explorar</string>
-    <string name="title_profile">Perfil</string>
-    <string name="watch_list">Llista Pendents</string>
-    <string name="upcoming">Pròximament</string>
-    <string name="following">Seguint</string>
-    <string name="search_bar">Cerca pel·lícules i sèries</string>
-    <string name="welcome_text">Benvingut a FilmFollower!\nPer a utilitzar la app, necesitaràs\nuna API key de TMDB (The Movie Database).</string>
-    <string name="save">GUARDAR</string>
-    <string name="choose">ELEGEIX</string>
-    <string name="no_internet">Sense conexió a internet</string>
-    <string name="empty_films">No hi ha pel·lícules a la llista</string>
-    <string name="empty_tvshows">No hi ha sèries a la llista</string>
-    <string name="empty_statistics">Les estadístiques no es poden calcular</string>
-    <string name="empty_lists">No hi ha llistes a la base de dades</string>
-    <string name="username">Nom d\'usuari</string>
-    <string name="read_access_token">Token d\'accés de lectura API</string>
-    <string name="token_info_1">Pots obtindre el token registrant-te a </string>
-    <string name="token_info_2">\nTrobareu el token dins l\àrea d\'API a Configuració</string>
-    <string name="about">About</string>
-    <string name="episodes">Episodis</string>
+    <string name="language_long">Català</string>
+    <string name="app_name">FilmFollower</string>
 
-    <!-- SettingsScreen-->
+    <!-- StartScreen -->
+    <string name="welcome_text">Benvingut a FilmFollower!\nPer a utilitzar la app, necesitaràs\nuna API key de TMDB (The Movie Database).</string>
+    <string name="token_info_1">Pots obtindre el token registrant-te a </string>
+    <string name="token_info_2">\nTrobareu el token dins l\'àrea d\'API a Ajustos</string>
+    <string name="username">Nom d\'usuari</string>
+    <string name="arat_text">Token d\'accés de lectura API</string>
+
+    <!-- NavigationBar -->
+    <string name="nav_bar_shows">Sèries</string>
+    <string name="nav_bar_films">Pel·lícules</string>
+    <string name="nav_bar_serch">Explorar</string>
+    <string name="nav_bar_profile">Perfil</string>
+
+    <!-- MainScreens -->
+    <string name="watch_list">Llista pendients</string>
+    <string name="upcoming">Próximament</string>
+    <string name="archived_shows">Sèries archivades</string>
+    <string name="archived_films">Pel·lícules archivades</string>
+    <string name="search_bar">Busca pel·lícules y sèries</string>
+    <string name="last_seen">Vist reientement</string>
+    <string name="favourite_shows">Sèries favorites</string>
+    <string name="favourite_films">Pel·lícules favorites</string>
+    <string name="seen_shows">Sèries Vistes</string>
+    <string name="seen_films">Pel·lícules Vistes</string>
+    <string name="lists">Llistes</string>
+    <string name="statistics">Estadístiques</string>
+    <string name="notifications_on">Notificacions: ON</string>
+    <string name="notifications_off">Notificacions: OFF</string>
+
+    <!-- Special Cards -->
+    <string name="empty_shows">No hay sèries en la llista</string>
+    <string name="empty_films">No hay pel·lícules en la llista</string>
+    <string name="empty_lists">No hay llistas en la base de dades</string>
+    <string name="empty_statistics">Les estadístiques no es poden calcular</string>
+    <string name="no_internet">Sense connexió a internet</string>
+    
+    <!-- Action Buttons -->
+    <string name="accept_button">ACCEPTAR</string>
+    <string name="cancel_button">CANCEL·LAR</string>
+    <string name="choose_button">TRIA</string>
+    <string name="create_button">CREA</string>
+    <string name="delete_button">ELIMINAR</string>
+    <string name="dismiss_button">DESCARTA</string>
+    <string name="done_button">FET</string>
+    <string name="export_button">EXPORTA</string>
+    <string name="import_button">IMPORTA</string>
+    <string name="replace_button">REEMPLAÇAR</string>
+    <string name="save_button">GUARDAR</string>
+
+    <!-- SettingsScreen -->
     <string name="settings">Ajustos</string>
     <string name="account">Compte</string>
-    <string name="username_support_text">Mostrat al teu perfil</string>
-    <string name="username_error_text">El nom d\'usuari no pot estar buit</string>
     <string name="data_source">Origen de dades</string>
-    <string name="api_text">Token d\'accés de lectura API</string>
-    <string name="api_support_text">Per a carregar la información sobre pel·lícules i séries</string>
-    <string name="api_error_text">El token no pot estar buit</string>
+    <string name="arat_support_text">Necessari per a carregar la informació sobre pel·lícules i sèries</string>
+    <string name="textfield_error">Aquest camp de text no pot estar buit</string>
     <string name="hide">Ocultar</string>
     <string name="show">Mostrar</string>
-    <string name="language_text">Idioma</string>
-    <string name="language_system">Predeterminat del sistema</string>
     <string name="appearance">Aparença</string>
+    <string name="language_text">Llengua</string>
+    <string name="system_default">Predeterminat del sistema</string>
+    <string name="english_text_label">Anglès</string>
+    <string name="spanish_text_label">Castellà</string>
+    <string name="catalan_text_label">Català</string>
     <string name="theme">Tema</string>
+    <string name="theme_previews">Previsualizació de temes</string>
+    <string name="theme_previews_support_text">Prem la imatge per a canviar</string>
     <string name="import_export_data">Importar/Exportar Dades</string>
-    <string name="backup">Cópia de Seguretat</string>
-    <string name="backup_message_saved">Cópia de seguretat guardada</string>
-    <string name="backup_message_failed">Cópia de seguretat fallida</string>
+    <string name="backup">Còpia de seguretat</string>
     <string name="backup_support_text">Guarda o recupera les teves dades de un archiu</string>
-    <string name="import_text">Importar</string>
-    <string name="export_text">Exportar</string>
+    <string name="backup_message_saved">Còpia de seguretat guardada</string>
+    <string name="backup_message_failed">Còpia de seguretat fallida</string>
+    <string name="replace_dialog_title">Reemplaçar todes les dades?</string>
+    <string name="replace_dialog_text">Importar reemplaça tot a l\'aplicació (pel·lícules, sèries, llistes y estadístiques) per els continguts a la còpia de seguretat. No es pot desfer.</string>
+    <string name="replace_dialog_message_restored">Còpia de seguridad restaurada</string>
+    <string name="replace_dialog_message_failed">Importacó fallida: Còpia de seguretat no vàlida</string>
     <string name="credits">Crédits</string>
     <string name="developer">Desenvolupador</string>
-    <string name="tmdb_credit_text">Dades de pel·lícules i séries</string>
+    <string name="tmdb_support_text">Una popular base de dades per a pel·lícules y sèries editable per usuaris</string>
     <string name="disclaimer">Este producte utilitza l\'api de TMDB pero no esta respaldat o certificat per ells.</string>
-    <string name="alert_dialog_title">Reemplaçar todes les dades?</string>
-    <string name="alert_dialog_text">Importar reemplaça tot a l\'aplicación (pel·lícules, séries, llistes y estadístiques) per els continguts a la cópia de seguretat. No es pot desfer.</string>
-    <string name="alert_dialog_message_restored">Cópia de seguretat restaurada</string>
-    <string name="alert_dialog_message_failed">Importacó fallida: cópia de seguretat no vàlida</string>
-    <string name="alert_dialog_button_replace">Reemplaçar</string>
-    <string name="alert_dialog_button_cancel">Cancelar</string>
-    <string name="theme_previews">Previsualització de temes</string>
-    <string name="theme_previews_support_text">Pulsa la imatge para canviar</string>
-    <string name="done">Fet</string>
+
+    <!-- ContentScreen -->
+    <string name="reload">Recarregar</string>
+    <string name="add_to_list">Afegir a una llista</string>
+    <string name="add_to_list_support_text">Prem per a afegir o eliminar de una llista</string>
+    <string name="about">Informació</string>
+    <string name="genres">Gèneres</string>
+    <string name="overview">Sinopsi</string>
+    <string name="cast">Repartiment</string>
+    <string name="recommendations">Recomanacións</string>
+    <string name="episodes">Episodis</string>
+    <string name="season">Temporada</string>
+    <string name="seen">vists</string>
+    <string name="no_browser">Navegador no disponible</string>
+    <string name="add_to_watchlist">Afegeix-lo abans a la llista de pendents</string>
+    <string name="seen_before_favourite">Hauries de veure\'l abans d\'afegir-lo a favorits</string>
+    <string name="no_episodes_available_in_season">No hi ha episodis disponibles per a esta temporada</string>
+    <string name="epidode_order_dialog_title">Saltar episodis previs?</string>
+    <string name="epidode_order_dialog_text">Hi ha episodis previs que no has vist.\nVols continuar igualment?</string>
+
+    <!-- ListsScreen -->
+    <string name="new_list">Nova llista</string>
+    <string name="list_name">Nom de la llista</string>
+    <string name="import_from_file">Importar de un archiu</string>
+    <string name="delete_list">Eliminar “%1$s”?</string>
+    <string name="delete_list_support_text">La llista serà eliminada. Esta acció no es pot desfer.</string>
+    <string name="list_share">Compartir</string>
+    <string name="list_download">Descarregar</string>
+    <string name="list_saved">Llista guardada</string>
+    <string name="list_not_saved">No s\'ha pogut guardar la llista</string>
+    <string name="list_erase">Eliminar</string>
+    <string name="list_not_erased">No s\'ha pogut eliminar la llista</string>
+    <string name="list_import">Llista importada</string>
+    <string name="list_not_imported">No s\'ha pogut importar. Potser una llista amb eixe nom ja existeix</string>
+    <string name="list_not_created">No s\'han pogut crear. Potser eixe nom ja existeix</string>
+    <string name="changes_not_saved">No s\'han pogut guardar els canvis</string>
+    <string name="file_not_prepared">No s\'ha pogut preparar el archiu</string>
+    <string name="not_valid_list">Esta no es una llista de FilmFollower</string>
+
+    <!-- Notifications -->
+    <string name="released_episode">Nou episodi: %1$s</string>
+    <string name="released_film">Ja als cinemes: %1$s</string>
+    <string name="released_film_support_text">Agafa unes crispetes i a gaudir!</string>
 </resources>

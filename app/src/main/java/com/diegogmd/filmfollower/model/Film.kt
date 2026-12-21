@@ -107,7 +107,7 @@ class Film(
             put("tmdb_status", tmdbStatus)
             put("tmdb_last_synced", tmdbLastSynced.toString())
             put("watch_status", watchStatus)
-            put("watch_date", watchedDate.toString())
+            put("watched_date", watchedDate.toString())
             put("times_watched", timesWatched)
             put("added_at", addedAt.toString())
         }
@@ -275,17 +275,50 @@ fun isFilmStatus(context: Context, id: Int, status: String): Boolean =
 @SuppressLint("ViewModelConstructorInComposable")
 fun setFilmStatus(context: Context, id: Int, status: String) {
     val db = FilmFillowerDatabase(context).writableDatabase
+    val today = LocalDate.now().toString()
 
     try {
-        db.execSQL(
-            "UPDATE Film SET watch_status = ? WHERE film_id = ?", arrayOf(status, id.toString())
-        )
+        when (status) {
+            "seen" -> db.execSQL(
+                "UPDATE Film SET watch_status = ?, watched_date = ?, times_watched = MAX(times_watched, 1) WHERE film_id = ?",
+                arrayOf(status, today, id.toString())
+            )
+            "watchlist" -> db.execSQL(
+                "UPDATE Film SET watch_status = ?, watched_date = NULL WHERE film_id = ?",
+                arrayOf(status, id.toString())
+            )
+            else -> db.execSQL(
+                "UPDATE Film SET watch_status = ? WHERE film_id = ?",
+                arrayOf(status, id.toString())
+            )
+        }
         Log.d("Database", "Content with ID $id status is set as $status")
     } catch (e: Exception) {
         Log.e("Database", "Error changing state", e)
     } finally {
         db.close()
     }
+}
+
+fun getRecentlySeenFilms(context: Context, limit: Int = 20): List<Film> {
+    val db = FilmFillowerDatabase(context).readableDatabase
+    val films = mutableListOf<Film>()
+    try {
+        db.rawQuery(
+            """
+            SELECT * FROM Film
+            WHERE watch_status = 'seen' AND watched_date IS NOT NULL
+            ORDER BY watched_date DESC
+            LIMIT ?
+            """.trimIndent(),
+            arrayOf(limit.toString())
+        ).use { c -> while (c.moveToNext()) films.add(c.toFilm()) }
+    } catch (e: Exception) {
+        Log.e("Database", "Error getting recently seen films", e)
+    } finally {
+        db.close()
+    }
+    return films
 }
 
 suspend fun syncFilm(
