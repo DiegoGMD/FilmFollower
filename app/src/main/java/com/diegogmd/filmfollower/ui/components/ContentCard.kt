@@ -27,6 +27,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -711,7 +712,7 @@ private fun EpisodeContentCardCompacted(
                         .width(56.dp)
                         .fillMaxHeight(),
                     containerColor = Color.Transparent,
-                    iconTint = MaterialTheme.colorScheme.onSurface
+                    iconTint = LocalContentColor.current
                 )
             }
         }

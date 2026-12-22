@@ -1116,12 +1116,13 @@ private fun SeasonDropdown(
                 action = seasonAction,
                 modifier = Modifier.size(width = 56.dp, height = 40.dp),
                 containerColor = Color.Transparent,
-                iconTint = MaterialTheme.colorScheme.onSurface
+                iconTint = LocalContentColor.current
             )
             Icon(
                 imageVector = if (expanded) Icons.Default.KeyboardArrowUp
                 else Icons.Default.KeyboardArrowDown,
-                contentDescription = if (expanded) "Collapse season" else "Expand season"
+                contentDescription = if (expanded) "Collapse season" else "Expand season",
+                tint = MaterialTheme.colorScheme.surfaceContainer
             )
         }
 

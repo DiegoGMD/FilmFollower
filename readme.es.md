@@ -1,51 +1,96 @@
-# FilmFollower
+<p align="center">
+  <img src="app/src/main/res/mipmap-xxxhdpi/app_icon.webp" alt="FilmFollower logo" width="150">
+</p>
+
+<h1 align="center">FilmFollower</h1>
+
+<p align="center">
+  Lleva un registro de las películas y series que ves, con la base de datos de TMDB.
+</p>
 
 [![en](https://img.shields.io/badge/lang-en-blue.svg)](readme.md)
 [![es](https://img.shields.io/badge/lang-es-red.svg)](readme.es.md)
 
-He usado por mucho tiempo una aplicación para seguir películas y series que me interesáran, no puedo negar que son muy comodas, peró desgraciadamente llegó el día en el que la que usaba cerró su servicio. Con ello senzillamente pensé en no depender de otras empresas y tratar de hacer mi própia aplicación, FilmFollower.
+## Funcionalidades
 
-FilmFollower esta pensada para (como cualquier otra) seguir tus películas y series de interés.Esta es una lista de las funcionalidades que me gustaría que tuviera una vez acabada.
+- **Busca y descubre:** Busca películas y series, explora los títulos en tendencia y obtén recomendaciones.
+- **Detalles:** Consulta sinopsis, reparto, trailers, generos y notas.
+- **Seguimiento de películas y series:** Guarda películas y series como *lista de pendientes*, *visto* o *archivado*
+- **Finalización automática:** Las series terminadas o canceladas se guardan como *completadas* una vez has visto todos sus episodios.
+- **Listas:** Guarda tus favoritos, crea listas personalizadas, reordena su contenido, exportalas e importalas.
+- **Almacenamiento local:** Tu lista de pendientes se guarda en tu equipo en SQLite
 
-**Funcionalidades Futuras:**
-- Guarda películas y series del servicio API de The Movie Database (TMDB)
-- Cambia el tema visual de la aplicación de entre los disponibles
-- Guarda tus películas favoritas
-- Exporta tu base de datos para no perderla nunca
-- Recuerda el ultimo episodio en el que te quedaste
-- Crea y comparte listas
-- Notificaciones una vez salga el siguiente episodio
+## Tecnologías utilizadas
 
-## Database
+| Area          | Technology                     |
+|---------------|--------------------------------|
+| Lenmguaje     | Kotlin                         |
+| UI            | Jetpack Compose                |
+| Red           | Retrofit, OkHttp, Gson         |
+| Persistencia  | SQLite (`SQLiteOpenHelper`)    |
+| Concurrencia  | Kotlin Coroutines              |
+| Fecha y hora  | ThreeTenABP                    |
+
+## Download
+
+[![Download APK](https://img.shields.io/badge/Download-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DiegoGMD/FilmFollower/releases/latest/download/FilmFollower.apk)
+
+1. Pulsa el botón de arriba.
+2. Abre el archivo descargado y, si es necesario, permite instalar aplicaciones de origen desconocido.
+3. Configura TMDB como se describe a continuación.
+
+### Configuración de TMDB
+
+1. Inicia sesión en TMDB y abre **Settings → API**.
+2. Copia tu **API Read Access Token** (no la API Key, que es más corta).
+3. En FilmFollower, **pega** el token **en** el campo de texto de **la pantalla de inicio**.
+
+## Compilar desde el código fuente
+
+### Requisitos previos
+
+- Android Studio
+- Un dispositivo Android o un emulador
+- Una cuenta de TMDB
+
+### Instalación
+
+1. Clona el repositorio:
+   ```bash
+   git clone https://github.com/DiegoGMD/FilmFollower.git
+   ```
+2. Abre el proyecto en Android Studio y deja que Gradle sincronice.
+3. Ejecuta la aplicación en tu equipo o emulador.
+
+## Arquitectura
+
+```text
+com.diegogmd.filmfollower
+├── data
+│   ├── local        # Base de datos SQLite y cliente de API
+│   ├── remote       # Interceptores de peticiones
+│   └── repository   # Acceso a datos de TMDB 
+├── model            # Entidades, operaciones de base de datos y respuestas de la API
+├── ui               # Pantallas y componentes de Compose
+└── viewmodels       # Estado y lógica de la interfaz
 ```
-Film                                 Genre                            List
-├── film_id (PK)                     ├── genre_id (PK)                ├── list_id (PK)
-├── title (NOT NULL)                 └── name (UNIQUE)                └── list_name (UNIQUE)
-├── original_title
-├── overview                         FilmGenre                        List_item
-├── release_date                     ├── film_id (PK, FK → Film)      ├── list_id (PK, FK → List)
-├── runtime                          └── genre_id (PK, FK → Genre)    ├── media_id
-├── poster_path                                                       ├── media_type
-├── tmdb_status                      TvShowGenre                      └── position
-├── tmdb_last_synced                 ├── show_id (PK, FK → TvShow)
-├── rating (0-10 CHECK)              └── genre_id (PK, FK → Genre)
-├── watch_status (watchlist/seen/archived)
-├── watched_date
-├── times_watched
-└── added_at
 
-TvShow                               Season                           Episode
-├── show_id (PK)                     ├── show_id (PK, FK → TvShow)    ├── show_id (PK, FK → Season)
-├── title (NOT NULL)                 ├── season_number (PK)           ├── season_number (PK) 
-├── original_title                   ├── tmdb_season_id               ├── episode_number (PK)
-├── overview                         ├── name                         ├── tmdb_episode_id   
-├── first_air_date                   ├── overview                     ├── title
-├── number_of_seasons                ├── air_date                     ├── overview 
-├── number_of_episodes               ├── episode_count                ├── air_date 
-├── poster_path                      └── poster_path                  ├── runtime 
-├── tmdb_status                                                       └── watched_date
-├── tmdb_last_synced
-├── watch_status (watchlist/seen/archived)
-├── rating (0-10 CHECK)
-└── added_at
-```
+## Modelo de datos
+
+| Tabla                      | Proposito                                          |
+|----------------------------|----------------------------------------------------|
+| `Film`, `TvShow`           | Títulos guardados y su estado de visualización     |
+| `Season`, `Episode`        | Estructura de las series y fechas de visualización |
+| `Genre`                    | Géneros de TMDB                                    |
+| `FilmGenre`, `TvShowGenre` | Relación entre títulos y géneros                   |
+| `List`, `ListItem`         | Favoritos y listas personalizadas                  |
+
+Las películas y series guardadas se actualizan desde TMDB cuando sus datos tienen más de 7 días y se sincronizan. La actualización conserva tu estado de visualización y tu historial.
+
+## Atribución
+
+Este producto utiliza la API de TMDB, pero no está avalado ni certificado por TMDB.
+
+## Author
+
+**DiegoGMD** ([@DiegoGMD](https://github.com/DiegoGMD))
