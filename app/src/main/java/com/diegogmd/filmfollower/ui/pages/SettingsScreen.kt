@@ -100,10 +100,13 @@ import com.diegogmd.filmfollower.ui.theme.CarbonBlack
 import com.diegogmd.filmfollower.ui.theme.SlateGrey
 import com.diegogmd.filmfollower.ui.theme.DarkCoffee
 import com.diegogmd.filmfollower.ui.theme.FilmTypography
+import com.diegogmd.filmfollower.ui.theme.GoldenApricot
 import com.diegogmd.filmfollower.ui.theme.Graphite
 import com.diegogmd.filmfollower.ui.theme.Gunmetal
 import com.diegogmd.filmfollower.ui.theme.JetBlack
 import com.diegogmd.filmfollower.ui.theme.LightCaramel
+import com.diegogmd.filmfollower.ui.theme.PinkMist
+import com.diegogmd.filmfollower.ui.theme.RosePunch
 import com.diegogmd.filmfollower.ui.theme.ScarletRush
 import com.diegogmd.filmfollower.ui.theme.Silver
 import com.diegogmd.filmfollower.ui.theme.ThemeManager
@@ -131,10 +134,16 @@ data class ThemeOption(
 private val themeOptions = listOf(
     ThemeOption(0, "OldFilm", previewRes = null, DarkCoffee, LightCaramel),
     ThemeOption(1, "OldFilm B&W", previewRes = null, Graphite, Silver),
-    ThemeOption(2, "Movie Time", previewRes = null, Black, BrightGold),
-    ThemeOption(3, "Cold Blue", previewRes = null, JetBlack, SlateGrey),
-    ThemeOption(4, "Darkness", previewRes = null, Black, Gunmetal),
-    ThemeOption(5, "Red Hacker", previewRes = null, Black, ScarletRush),
+//    ThemeOption(2, "Yellow", previewRes = null, GoldenApricot, BrightGold),
+//    ThemeOption(3, "Blue", previewRes = null, BrilliantAzure, FrozenLake),
+//    ThemeOption(4, "Red", previewRes = null, RichMahogany, BurntPeach),
+//    ThemeOption(5, "Green", previewRes = null, Evergreen, MintLeaf),
+//    ThemeOption(6, "Pink", previewRes = null, PinkMist, RosePunch),
+//    ThemeOption(7, "Purple", previewRes = null, DarkAmethyst, BrightLavender),
+    ThemeOption(8, "Darkness", previewRes = null, Black, Gunmetal),
+    ThemeOption(9, "Cold Blue", previewRes = null, JetBlack, SlateGrey),
+//    ThemeOption(10, "Red Hacker", previewRes = null, Black, ScarletRush),
+    ThemeOption(11, "Movie Time", previewRes = null, Black, BrightGold),
 )
 
 data class LanguageOption(val tag: String, val label: String)

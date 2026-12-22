@@ -52,6 +52,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Tab
@@ -60,6 +61,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -245,7 +247,7 @@ private fun FilmContentUI(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.onSurface)
+            .background(MaterialTheme.colorScheme.primaryContainer)
     ) {
         ContentHeader(
             film.title,
@@ -392,7 +394,7 @@ private fun TvShowContentUI(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.onSurface)
+            .background(MaterialTheme.colorScheme.primaryContainer)
     ) {
         ContentHeader(
             tvShow.title,
@@ -651,104 +653,122 @@ private fun ContentHeader(
         )
 
         // 3. Content
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp, horizontal = 10.dp)
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.inversePrimary) {
+            Column(
+                modifier = Modifier.fillMaxWidth()
             ) {
-                IconButton(
-                    onClick = onBackClick,
-                    modifier = Modifier.align(Alignment.CenterStart)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp, horizontal = 10.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-
-                Box(modifier = Modifier.align(Alignment.CenterEnd)) {
-                    IconButton(onClick = { expanded = true }) {
+                    IconButton(
+                        onClick = onBackClick, modifier = Modifier.align(Alignment.CenterStart)
+                    ) {
                         Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Menu",
-                            tint = MaterialTheme.colorScheme.primary,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.inversePrimary,
                             modifier = Modifier.size(32.dp)
                         )
                     }
 
-                    StyledDropdownMenu(
-                        expanded = expanded,
-                        onDismiss = { expanded = false },
-                    ) {
-                        MenuItem(
-                            icon = Icons.Default.Refresh,
-                            text = stringResource(R.string.reload),
-                            onClick = {
-                                expanded = false
-                                onReloadClick()
-                            }
-                        )
-                        MenuItem(
-                            icon = Icons.Default.Add,
-                            text = stringResource(R.string.add_to_list),
-                            onClick = {
-                                expanded = false
-                                onAddToListClick()
-                            }
-                        )
+                    Box(modifier = Modifier.align(Alignment.CenterEnd)) {
+                        IconButton(onClick = { expanded = true }) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = "Menu",
+                                tint = MaterialTheme.colorScheme.inversePrimary,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        }
+
+                        StyledDropdownMenu(
+                            expanded = expanded,
+                            onDismiss = { expanded = false },
+                        ) {
+                            MenuItem(icon = Icons.Default.Refresh,
+                                text = stringResource(R.string.reload),
+                                onClick = {
+                                    expanded = false
+                                    onReloadClick()
+                                })
+                            MenuItem(icon = Icons.Default.Add,
+                                text = stringResource(R.string.add_to_list),
+                                onClick = {
+                                    expanded = false
+                                    onAddToListClick()
+                                })
+                        }
                     }
                 }
-            }
 
-            Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(10.dp))
 
-            Text(
-                text = title,
-                fontSize = titleSize,
-                lineHeight = titleSize * 1.2f,
-                textAlign = TextAlign.Center,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                style = FilmTypography.titleMedium,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-            )
-
-            Spacer(Modifier.height(2.dp))
-
-            if (showOriginal) {
                 Text(
-                    text = originalTitle!!,
-                    fontSize = 14.sp,
+                    text = title,
+                    fontSize = titleSize,
+                    lineHeight = titleSize * 1.2f,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
-                    style = FilmTypography.titleSmall,
+                    style = FilmTypography.titleMedium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
                 )
-            }
 
-            Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(2.dp))
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (runtime != null) {
+                if (showOriginal) {
                     Text(
-                        text = "${runtime} min",
+                        text = originalTitle!!,
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        style = FilmTypography.titleSmall,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                    )
+                }
+
+                Spacer(Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (runtime != null) {
+                        Text(
+                            text = "${runtime} min",
+                            fontSize = 16.sp,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            style = FilmTypography.titleSmall,
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp)
+                                .weight(1f)
+                        )
+                    }
+                    Text(
+                        text = releaseDate.toString(),
+                        fontSize = 16.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        style = FilmTypography.titleSmall,
+                        modifier = Modifier
+                            .padding(horizontal = 4.dp)
+                            .weight(1f)
+                    )
+                    Text(
+                        text = "${rating} ★",
                         fontSize = 16.sp,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
@@ -759,32 +779,10 @@ private fun ContentHeader(
                             .weight(1f)
                     )
                 }
-                Text(
-                    text = releaseDate.toString(),
-                    fontSize = 16.sp,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    style = FilmTypography.titleSmall,
-                    modifier = Modifier
-                        .padding(horizontal = 4.dp)
-                        .weight(1f)
-                )
-                Text(
-                    text = "${rating} ★",
-                    fontSize = 16.sp,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    style = FilmTypography.titleSmall,
-                    modifier = Modifier
-                        .padding(horizontal = 4.dp)
-                        .weight(1f)
-                )
-            }
 
-            Spacer(Modifier.height(10.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.primary, thickness = 3.dp)
+                Spacer(Modifier.height(10.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary, thickness = 3.dp)
+            }
         }
     }
 }
@@ -800,7 +798,7 @@ private fun SectionCard(
             .padding(horizontal = 8.dp),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)) {
             Text(
@@ -889,20 +887,27 @@ private fun ActionIconButton(
     enabled: Boolean = true,
     onAction: () -> Unit = {}
 ) {
-    Box(
-        modifier = modifier
-            .height(52.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(enabled = enabled, onClick = onAction),
-        contentAlignment = Alignment.Center
+    Card(
+        onClick = onAction,
+        enabled = enabled,
+        modifier = modifier.height(52.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            disabledContainerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer)
     ) {
-        Icon(
-            painter = painterResource(id = if (boolean) activeIcon else inactiveIcon),
-            contentDescription = if (boolean) activeDescription else inactiveDescription,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(25.dp)
-        )
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(id = if (boolean) activeIcon else inactiveIcon),
+                contentDescription = if (boolean) activeDescription else inactiveDescription,
+                modifier = Modifier.size(25.dp)
+            )
+        }
     }
 }
 

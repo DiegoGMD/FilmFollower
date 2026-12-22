@@ -1,6 +1,7 @@
 package com.diegogmd.filmfollower.ui.pages
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,7 +69,7 @@ fun SearchScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.onPrimary)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
                 .padding(8.dp)
         ) {
             TextField(
@@ -82,10 +83,11 @@ fun SearchScreen(
                     .background(
                         color = MaterialTheme.colorScheme.surface,
                         shape = RoundedCornerShape(30.dp)
-                    ),
+                    )
+                    .border(1.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(30.dp)),
                 shape = RoundedCornerShape(30.dp),
                 colors = TextFieldDefaults.colors(
-                    cursorColor = MaterialTheme.colorScheme.onPrimary,
+                    cursorColor = MaterialTheme.colorScheme.onSurface,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                     disabledIndicatorColor = Color.Transparent
@@ -93,14 +95,14 @@ fun SearchScreen(
                 placeholder = {
                     Text(
                         text = stringResource(R.string.search_bar),
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = "Search",
-                        tint = MaterialTheme.colorScheme.onPrimary
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 },
 //                trailingIcon = { // TODO: Filter genre so you can search for genres (I want the top Drama + Crime)

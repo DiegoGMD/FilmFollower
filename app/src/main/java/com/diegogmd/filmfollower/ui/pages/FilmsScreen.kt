@@ -42,7 +42,7 @@ fun FilmsScreen(modifier: Modifier, navController: NavHostController) {
         TabRow(
             selectedTabIndex = selectedTab,
             modifier = Modifier.fillMaxWidth(),
-            containerColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.primary
         ) {
             tabs.forEachIndexed { index, title ->
@@ -128,18 +128,18 @@ private fun FilmList(
                             .weight(1f)
                             .padding(horizontal = 12.dp),
                         thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.archived_films),
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     HorizontalDivider(
                         modifier = Modifier
                             .weight(1f)
                             .padding(horizontal = 12.dp),
                         thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }

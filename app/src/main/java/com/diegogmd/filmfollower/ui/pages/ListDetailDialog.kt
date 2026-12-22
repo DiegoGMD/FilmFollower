@@ -264,9 +264,9 @@ private fun DeleteListDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.primary,
-        titleContentColor = MaterialTheme.colorScheme.onPrimary,
-        textContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
         title = { Text(stringResource(R.string.delete_list, title)) },
         text = { Text(stringResource(R.string.delete_list_support_text)) },
         confirmButton = { DialogButton(stringResource(R.string.delete_button), onConfirm) },

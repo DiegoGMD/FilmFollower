@@ -8,10 +8,16 @@ import androidx.compose.runtime.setValue
 object ThemeManager {
     const val OLD_FILM = 0
     const val OLD_FILM_BW = 1
-    const val MOVIE_TIME = 2
-    const val COLD_BLUE = 3
-    const val DARKNESS = 4
-    const val RED_HACKER = 5
+    const val YELLOW = 2
+    const val BLUE = 3
+    const val RED = 4
+    const val GREEN = 5
+    const val PINK = 6
+    const val PURPLE = 7
+    const val DARKNESS = 8
+    const val COLD_BLUE = 9
+    const val RED_HACKER = 10
+    const val MOVIE_TIME = 11
 
     private const val PREFS_FILE = "filmfollower_settings"
     private const val KEY_THEME_ID = "theme_id"

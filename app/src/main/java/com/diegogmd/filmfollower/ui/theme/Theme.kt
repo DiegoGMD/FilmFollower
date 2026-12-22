@@ -1,6 +1,7 @@
 package com.diegogmd.filmfollower.ui.theme
 
 import android.app.Activity
+import android.content.res.Resources.Theme
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -10,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -137,6 +139,316 @@ private val OldFilmBWColorScheme = darkColorScheme(
     scrim = Black,
 )
 
+private val YellowColorScheme = darkColorScheme(
+    primary = BrightGold,
+    onPrimary = GoldenApricot,
+    primaryContainer = GoldenApricot,
+    onPrimaryContainer = BrightGold,
+
+    secondary = AmberGold,
+    onSecondary = GoldenApricot,
+    secondaryContainer = GoldenOrange,
+    onSecondaryContainer = BrightGold,
+
+    tertiary = AmberGold,
+    onTertiary = GoldenApricot,
+    tertiaryContainer = GoldenApricot,
+    onTertiaryContainer = BrightGold,
+
+    background = GoldenOrange,
+    onBackground = BrightGold,
+
+    surface = BrightGold,
+    onSurface = GoldenApricot,
+    surfaceTint = BrightGold,
+
+    surfaceVariant = GoldenApricot,
+    onSurfaceVariant = BrightGold,
+
+    surfaceContainerLowest = BrightGold,
+    surfaceContainerLow = BrightGold,
+    surfaceContainer = GoldenApricot,
+    surfaceContainerHigh = BrightGold,
+    surfaceContainerHighest = BrightGold,
+
+    outline = AmberGold,
+    outlineVariant = GoldenOrange,
+
+    error = ErrorSoft,
+    onError = GoldenApricot,
+
+    inverseSurface = GoldenApricot,
+    inverseOnSurface = BrightGold,
+    inversePrimary = BrightGold,
+
+    scrim = Black
+)
+private val BlueColorScheme = darkColorScheme(
+    primary = FrozenLake,
+    onPrimary = Black,
+    primaryContainer = Black,
+    onPrimaryContainer = FrozenLake,
+
+    secondary = BrilliantAzure,
+    onSecondary = Black,
+    secondaryContainer = JetBlack,
+    onSecondaryContainer = FrozenLake,
+
+    tertiary = SteelBlue,
+    onTertiary = Black,
+    tertiaryContainer = Black,
+    onTertiaryContainer = FrozenLake,
+
+    background = JetBlack,
+    onBackground = FrozenLake,
+
+    surface = FrozenLake,
+    onSurface = Black,
+    surfaceTint = FrozenLake,
+
+    surfaceVariant = Black,
+    onSurfaceVariant = FrozenLake,
+
+    surfaceContainerLowest = FrozenLake,
+    surfaceContainerLow = FrozenLake,
+    surfaceContainer = Black,
+    surfaceContainerHigh = FrozenLake,
+    surfaceContainerHighest = FrozenLake,
+
+    outline = SteelBlue,
+    outlineVariant = JetBlack,
+
+    error = ErrorSoft,
+    onError = Black,
+
+    inverseSurface = Black,
+    inverseOnSurface = FrozenLake,
+    inversePrimary = FrozenLake,
+
+    scrim = Black
+)
+private val RedColorScheme = darkColorScheme(
+    primary = BurntPeach,
+    onPrimary = RichMahogany,
+    primaryContainer = RichMahogany,
+    onPrimaryContainer = BurntPeach,
+
+    secondary = BrickEmber,
+    onSecondary = White100,
+    secondaryContainer = RichMahogany,
+    onSecondaryContainer = BurntPeach,
+
+    tertiary = CrushedBerry,
+    onTertiary = BurntPeach,
+    tertiaryContainer = RichMahogany,
+    onTertiaryContainer = BurntPeach,
+
+    background = RichMahogany,
+    onBackground = BurntPeach,
+
+    surface = BurntPeach,
+    onSurface = RichMahogany,
+    surfaceTint = BurntPeach,
+
+    surfaceVariant = CrushedBerry,
+    onSurfaceVariant = BurntPeach,
+
+    surfaceContainerLowest = BurntPeach,
+    surfaceContainerLow = BurntPeach,
+    surfaceContainer = CrushedBerry,
+    surfaceContainerHigh = BurntPeach,
+    surfaceContainerHighest = BurntPeach,
+
+    outline = BrickEmber,
+    outlineVariant = RichMahogany,
+
+    error = ErrorSoft,
+    onError = RichMahogany,
+
+    inverseSurface = CrushedBerry,
+    inverseOnSurface = BurntPeach,
+    inversePrimary = BurntPeach,
+
+    scrim = Black
+)
+private val GreenColorScheme = darkColorScheme(
+    primary = MintLeaf,
+    onPrimary = Evergreen,
+    primaryContainer = Evergreen,
+    onPrimaryContainer = MintLeaf,
+
+    secondary = SeaGreen,
+    onSecondary = Evergreen,
+    secondaryContainer = Evergreen,
+    onSecondaryContainer = MintLeaf,
+
+    tertiary = DarkSpruce,
+    onTertiary = MintLeaf,
+    tertiaryContainer = Evergreen,
+    onTertiaryContainer = MintLeaf,
+
+    background = Evergreen,
+    onBackground = MintLeaf,
+
+    surface = MintLeaf,
+    onSurface = Evergreen,
+    surfaceTint = MintLeaf,
+
+    surfaceVariant = DarkSpruce,
+    onSurfaceVariant = MintLeaf,
+
+    surfaceContainerLowest = MintLeaf,
+    surfaceContainerLow = MintLeaf,
+    surfaceContainer = DarkSpruce,
+    surfaceContainerHigh = MintLeaf,
+    surfaceContainerHighest = MintLeaf,
+
+    outline = SeaGreen,
+    outlineVariant = Evergreen,
+
+    error = ErrorSoft,
+    onError = Evergreen,
+
+    inverseSurface = DarkSpruce,
+    inverseOnSurface = MintLeaf,
+    inversePrimary = MintLeaf,
+
+    scrim = Black
+)
+private val PinkColorScheme = darkColorScheme(
+    primary = MidnightViolet,
+    onPrimary = SweetPeony,
+    primaryContainer = PinkMist,
+    onPrimaryContainer = MidnightViolet,
+
+    secondary = MidnightViolet,
+    onSecondary = PinkMist,
+    secondaryContainer = PinkMist,
+    onSecondaryContainer = MidnightViolet,
+
+    tertiary = RosePunch,
+    onTertiary = MidnightViolet,
+    tertiaryContainer = PinkMist,
+    onTertiaryContainer = MidnightViolet,
+
+    background = PinkMist,
+    onBackground = MidnightViolet,
+
+    surface = PinkMist,
+    onSurface = MidnightViolet,
+    surfaceTint = PinkMist,
+
+    surfaceVariant = PinkMist,
+    onSurfaceVariant = MidnightViolet,
+
+    surfaceContainerLowest = PinkMist,
+    surfaceContainerLow = PinkMist,
+    surfaceContainer = SweetPeony,
+    surfaceContainerHigh = PinkMist,
+    surfaceContainerHighest = PinkMist,
+
+    outline = RosePunch,
+    outlineVariant = RosePunch,
+
+    error = CrushedBerry,
+    onError = PinkMist,
+
+    inverseSurface = RosePunch,
+    inverseOnSurface = MidnightViolet,
+    inversePrimary = PinkMist,
+
+    scrim = Black
+)
+private val PurpleColorScheme = darkColorScheme(
+    primary = BrightLavender,
+    onPrimary = DarkAmethyst,
+    primaryContainer = DarkAmethyst,
+    onPrimaryContainer = BrightLavender,
+
+    secondary = BlueViolet,
+    onSecondary = White100,
+    secondaryContainer = DarkAmethyst,
+    onSecondaryContainer = BrightLavender,
+
+    tertiary = IndigoVelvet,
+    onTertiary = BrightLavender,
+    tertiaryContainer = DarkAmethyst,
+    onTertiaryContainer = BrightLavender,
+
+    background = DarkAmethyst,
+    onBackground = BrightLavender,
+
+    surface = BrightLavender,
+    onSurface = DarkAmethyst,
+    surfaceTint = BrightLavender,
+
+    surfaceVariant = IndigoVelvet,
+    onSurfaceVariant = BrightLavender,
+
+    surfaceContainerLowest = BrightLavender,
+    surfaceContainerLow = BrightLavender,
+    surfaceContainer = IndigoVelvet,
+    surfaceContainerHigh = BrightLavender,
+    surfaceContainerHighest = BrightLavender,
+
+    outline = BlueViolet,
+    outlineVariant = DarkAmethyst,
+
+    error = ErrorSoft,
+    onError = DarkAmethyst,
+
+    inverseSurface = IndigoVelvet,
+    inverseOnSurface = BrightLavender,
+    inversePrimary = BrightLavender,
+
+    scrim = Black
+)
+
+private val DarknessColorScheme = darkColorScheme(
+    primary = Silver,
+    onPrimary = CarbonBlack,
+    primaryContainer = CarbonBlack,
+    onPrimaryContainer = Silver,
+
+    secondary = GreyOlive /*Silver*/,
+    onSecondary = CarbonBlack,
+    secondaryContainer = CarbonBlack,
+    onSecondaryContainer = Silver,
+
+    tertiary = Silver,
+    onTertiary = CarbonBlack,
+    tertiaryContainer = CarbonBlack,
+    onTertiaryContainer = Silver,
+
+    background = CarbonBlack,
+    onBackground = Silver,
+
+    surface = Graphite,
+    onSurface = Graphite /*Silver*/,
+    surfaceTint = Graphite,
+
+    surfaceVariant = Graphite,
+    onSurfaceVariant = Silver,
+
+    surfaceContainerLowest = Graphite,
+    surfaceContainerLow = Graphite,
+    surfaceContainer = DimGrey.copy(alpha = 0.3f),
+    surfaceContainerHigh = Graphite,
+    surfaceContainerHighest = Graphite,
+
+    outline = Silver,
+    outlineVariant = DimGrey,
+
+    error = ErrorSoft,
+    onError = CarbonBlack,
+
+    inverseSurface = Graphite,
+    inverseOnSurface = Silver,
+    inversePrimary = Silver,
+
+    scrim = Black,
+)
+
 private val ColdBlueColorScheme = darkColorScheme(
     primary = SlateGrey,
     onPrimary = Black,
@@ -178,96 +490,6 @@ private val ColdBlueColorScheme = darkColorScheme(
     inverseSurface = Black,
     inverseOnSurface = SlateGrey,
     inversePrimary = SlateGrey,
-
-    scrim = Black,
-)
-
-private val MovieTimeColorScheme = darkColorScheme(
-    primary = BrightGold,
-    onPrimary = Black,
-    primaryContainer = Black,
-    onPrimaryContainer = BrightGold,
-
-    secondary = Graphite,
-    onSecondary = White100,
-    secondaryContainer = CarbonBlack,
-    onSecondaryContainer = BrightGold,
-
-    tertiary = Graphite,
-    onTertiary = Black,
-    tertiaryContainer = Black,
-    onTertiaryContainer = BrightGold,
-
-    background = CarbonBlack,
-    onBackground = BrightGold,
-
-    surface = Graphite,
-    onSurface = Black,
-    surfaceTint = BrightGold,
-
-    surfaceVariant = Black,
-    onSurfaceVariant = BrightGold,
-
-    surfaceContainerLowest = BrightGold,
-    surfaceContainerLow = BrightGold,
-    surfaceContainer = Black,
-    surfaceContainerHigh = BrightGold,
-    surfaceContainerHighest = Graphite,
-
-    outline = Graphite,
-    outlineVariant = CarbonBlack,
-
-    error = ErrorSoft,
-    onError = Black,
-
-    inverseSurface = Black,
-    inverseOnSurface = BrightGold,
-    inversePrimary = BrightGold,
-
-    scrim = Black,
-)
-
-private val DarknessColorScheme = darkColorScheme(
-    primary = Silver, //Gunmetal,
-    onPrimary = Black,
-    primaryContainer = Black,
-    onPrimaryContainer = Gunmetal,
-
-    secondary = Graphite,
-    onSecondary = Black,
-    secondaryContainer = CarbonBlack,
-    onSecondaryContainer = Gunmetal,
-
-    tertiary = Graphite,
-    onTertiary = Black,
-    tertiaryContainer = Black,
-    onTertiaryContainer = Gunmetal,
-
-    background = CarbonBlack,
-    onBackground = Gunmetal,
-
-    surface = Gunmetal,
-    onSurface = Black,
-    surfaceTint = Gunmetal,
-
-    surfaceVariant = Black,
-    onSurfaceVariant = Gunmetal,
-
-    surfaceContainerLowest = Gunmetal,
-    surfaceContainerLow = Gunmetal,
-    surfaceContainer = Black,
-    surfaceContainerHigh = Gunmetal,
-    surfaceContainerHighest = Gunmetal,
-
-    outline = Graphite,
-    outlineVariant = CarbonBlack,
-
-    error = ErrorSoft,
-    onError = Black,
-
-    inverseSurface = Black,
-    inverseOnSurface = Gunmetal,
-    inversePrimary = Gunmetal,
 
     scrim = Black,
 )
@@ -317,6 +539,51 @@ private val RedHackerColorScheme = darkColorScheme(
     scrim = Black,
 )
 
+private val MovieTimeColorScheme = darkColorScheme(
+    primary = BrightGold,
+    onPrimary = Black,
+    primaryContainer = Black,
+    onPrimaryContainer = BrightGold,
+
+    secondary = Graphite,
+    onSecondary = White100,
+    secondaryContainer = CarbonBlack,
+    onSecondaryContainer = BrightGold,
+
+    tertiary = Graphite,
+    onTertiary = Black,
+    tertiaryContainer = Black,
+    onTertiaryContainer = BrightGold,
+
+    background = CarbonBlack,
+    onBackground = BrightGold,
+
+    surface = Graphite,
+    onSurface = Black,
+    surfaceTint = BrightGold,
+
+    surfaceVariant = Black,
+    onSurfaceVariant = BrightGold,
+
+    surfaceContainerLowest = BrightGold,
+    surfaceContainerLow = BrightGold,
+    surfaceContainer = Black,
+    surfaceContainerHigh = BrightGold,
+    surfaceContainerHighest = Graphite,
+
+    outline = Graphite,
+    outlineVariant = CarbonBlack,
+
+    error = ErrorSoft,
+    onError = Black,
+
+    inverseSurface = Black,
+    inverseOnSurface = BrightGold,
+    inversePrimary = BrightGold,
+
+    scrim = Black,
+)
+
 data class ThemePlaceholders(
     @DrawableRes val poster: Int,
 )
@@ -333,7 +600,6 @@ private val OldFilmBWPlaceholders = ThemePlaceholders(R.drawable.placeholder_pos
 private val MovieTimePlaceholders = ThemePlaceholders(R.drawable.placeholder_poster_movietime)
 private val ColdBluePlaceholders = ThemePlaceholders(R.drawable.placeholder_poster_coldblue)
 private val DarknessPlaceholders = ThemePlaceholders(R.drawable.placeholder_poster_megadark)
-private val RedHackerPlaceholders = ThemePlaceholders(R.drawable.placeholder_poster_megadark)
 
 @Composable
 fun FilmFollowerTheme(
@@ -355,19 +621,31 @@ fun FilmFollowerTheme(
 
     val colorScheme = when (themeId) {
         ThemeManager.OLD_FILM_BW -> OldFilmBWColorScheme
-        ThemeManager.MOVIE_TIME -> MovieTimeColorScheme
-        ThemeManager.COLD_BLUE -> ColdBlueColorScheme
+        ThemeManager.YELLOW -> YellowColorScheme
+        ThemeManager.BLUE -> BlueColorScheme
+        ThemeManager.RED -> RedColorScheme
+        ThemeManager.GREEN -> GreenColorScheme
+        ThemeManager.PINK -> PinkColorScheme
+        ThemeManager.PURPLE -> PurpleColorScheme
         ThemeManager.DARKNESS -> DarknessColorScheme
+        ThemeManager.COLD_BLUE -> ColdBlueColorScheme
         ThemeManager.RED_HACKER -> RedHackerColorScheme
+        ThemeManager.MOVIE_TIME -> MovieTimeColorScheme
         else -> OldFilmColorScheme
     }
 
     val posterPlaceholders = when (themeId) {
         ThemeManager.OLD_FILM_BW -> OldFilmBWPlaceholders
-        ThemeManager.MOVIE_TIME -> MovieTimePlaceholders
-        ThemeManager.COLD_BLUE -> ColdBluePlaceholders
+//        ThemeManager.YELLOW -> YellowPlaceholders
+//        ThemeManager.BLUE -> BluePlaceholders
+//        ThemeManager.RED -> RedPlaceholders
+//        ThemeManager.GREEN -> GreenPlaceholders
+//        ThemeManager.PINK -> PinkPlaceholders
+//        ThemeManager.PURPLE -> PurplePlaceholders
         ThemeManager.DARKNESS -> DarknessPlaceholders
-        ThemeManager.RED_HACKER -> RedHackerPlaceholders
+        ThemeManager.COLD_BLUE -> ColdBluePlaceholders
+//        ThemeManager.RED_HACKER -> RedHackerPlaceholders
+        ThemeManager.MOVIE_TIME -> MovieTimePlaceholders
         else -> OldFilmPlaceholders
     }
 

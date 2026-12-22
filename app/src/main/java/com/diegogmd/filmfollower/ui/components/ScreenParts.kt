@@ -62,7 +62,7 @@ fun ScreenTopBar(
     onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    containerColor: Color = MaterialTheme.colorScheme.onSurface,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.primary,
     titleMaxLines: Int = 1,
     actions: @Composable BoxScope.() -> Unit = {}
@@ -143,7 +143,7 @@ fun StyledDropdownMenu(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
         content = content
     )
 }
@@ -152,7 +152,7 @@ fun StyledDropdownMenu(
 fun MenuItem(icon: ImageVector, text: String, onClick: () -> Unit) {
     DropdownMenuItem(
         leadingIcon = {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.surfaceContainer)
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
         },
         text = { Text(text) },
         onClick = onClick
