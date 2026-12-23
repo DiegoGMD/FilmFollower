@@ -21,6 +21,23 @@
 - **Lists:** Keep favourites, create custom lists, reorder its items, export and import them.
 - **Local storage:** Your watchlist is stored on your device in SQLite.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="screenshots/StartScreen.png" alt="Start screen" width="250"></td>
+    <td><img src="screenshots/ShowsScreen.png" alt="Shows screen" width="250"></td>
+    <td><img src="screenshots/FilmsScreen.png" alt="Films screen" width="250"></td>
+    <td><img src="screenshots/SearchScreen.png" alt="Search screen" width="250"></td>
+    <td><img src="screenshots/ContentScreen.png" alt="Content screen" width="250"></td>
+    <td><img src="screenshots/ProfileScreen.png" alt="Profile screen" width="250"></td>
+    <td><img src="screenshots/SettingsScreen.png" alt="Settings screen" width="250"></td>
+    <td><img src="screenshots/SettingsScreen2.png" alt="Settings screen" width="250"></td>
+    <td><img src="screenshots/ListsScreen.png" alt="Lists screen" width="250"></td>
+    <td><img src="screenshots/ListDetailScreen.png" alt="List detail screen" width="250"></td>
+  </tr>
+</table>
+
 ## Tech Stack
 
 | Area          | Technology                     |

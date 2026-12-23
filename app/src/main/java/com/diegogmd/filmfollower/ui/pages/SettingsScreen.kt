@@ -132,18 +132,18 @@ data class ThemeOption(
 
 // TODO: replace with your real screenshots.
 private val themeOptions = listOf(
-    ThemeOption(0, "OldFilm", previewRes = null, DarkCoffee, LightCaramel),
-    ThemeOption(1, "OldFilm B&W", previewRes = null, Graphite, Silver),
+    ThemeOption(0, "OldFilm", previewRes = R.drawable.theme_preview_oldfilm, DarkCoffee, LightCaramel),
+    ThemeOption(1, "OldFilm B&W", previewRes = R.drawable.theme_preview_oldfilmbw, Graphite, Silver),
 //    ThemeOption(2, "Yellow", previewRes = null, GoldenApricot, BrightGold),
 //    ThemeOption(3, "Blue", previewRes = null, BrilliantAzure, FrozenLake),
 //    ThemeOption(4, "Red", previewRes = null, RichMahogany, BurntPeach),
 //    ThemeOption(5, "Green", previewRes = null, Evergreen, MintLeaf),
 //    ThemeOption(6, "Pink", previewRes = null, PinkMist, RosePunch),
 //    ThemeOption(7, "Purple", previewRes = null, DarkAmethyst, BrightLavender),
-    ThemeOption(8, "Darkness", previewRes = null, Black, Gunmetal),
-    ThemeOption(9, "Cold Blue", previewRes = null, JetBlack, SlateGrey),
+    ThemeOption(8, "Darkness", previewRes = R.drawable.theme_preview_darkness, Black, Gunmetal),
+    ThemeOption(9, "Cold Blue", previewRes = R.drawable.theme_preview_coldblue, JetBlack, SlateGrey),
 //    ThemeOption(10, "Red Hacker", previewRes = null, Black, ScarletRush),
-    ThemeOption(11, "Movie Time", previewRes = null, Black, BrightGold),
+    ThemeOption(11, "Movie Time", previewRes = R.drawable.theme_preview_movietime, Black, BrightGold),
 )
 
 data class LanguageOption(val tag: String, val label: String)
@@ -705,7 +705,7 @@ private fun ThemeCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(9f / 16f)
+                .aspectRatio(9f / 20f)
                 .clip(shape)
                 .border(width = if (selected) 3.dp else 1.dp, color = borderColor, shape = shape)
                 .clickable(onClick = onClick)
