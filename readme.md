@@ -57,7 +57,7 @@
 
 ## Download
 
-[![Download APK](https://img.shields.io/badge/Download-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DiegoGMD/FilmFollower/releases/latest/download/FilmFollower.apk)
+[![Download APK](https://img.shields.io/badge/Download-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DiegoGMD/FilmFollower/releases/tag/v0.1.1/FilmFollower_v0.1.1.apk)
 
 1. Click the button above.
 2. Open the downloaded file and, if asked, allow to install unknown apps.
