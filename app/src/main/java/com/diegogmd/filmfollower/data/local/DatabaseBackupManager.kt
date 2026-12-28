@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.util.Log
+import org.threeten.bp.LocalDate
 import java.io.File
 
 class DatabaseBackupManager(private val context: Context) {
@@ -170,5 +171,33 @@ private fun isValidBackup(file: File): Boolean {
     } catch (e: Exception) {
         Log.e("DatabaseBackup", "Backup validation failed", e)
         false
+    }
+}
+
+fun archiveStaleContent(context: Context) {
+    val db = FilmFillowerDatabase(context).writableDatabase
+    val cutoff = LocalDate.now().minusMonths(3).toString()
+    try {
+        // Films: added AND released more than 3 months ago, still unseen
+        db.execSQL(
+            """UPDATE Film SET watch_status = 'archived'
+               WHERE watch_status = 'watchlist' AND MAX(added_at, release_date) < ?""",
+            arrayOf(cutoff)
+        )
+        // Shows: nothing watched lately, and an episode waiting for 3+ months
+        db.execSQL(
+            """UPDATE TvShow SET watch_status = 'archived'
+               WHERE watch_status = 'watchlist' AND added_at < ?
+               AND NOT EXISTS (SELECT 1 FROM Episode e
+                   WHERE e.show_id = TvShow.show_id AND e.watched_date >= ?)
+               AND EXISTS (SELECT 1 FROM Episode e
+                   WHERE e.show_id = TvShow.show_id AND e.season_number > 0
+                   AND e.watched_date IS NULL AND e.air_date < ?)""",
+            arrayOf(cutoff, cutoff, cutoff)
+        )
+    } catch (e: Exception) {
+        Log.e("Database", "Error archiving stale content", e)
+    } finally {
+        db.close()
     }
 }

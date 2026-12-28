@@ -107,7 +107,7 @@ class Film(
             put("tmdb_status", tmdbStatus)
             put("tmdb_last_synced", tmdbLastSynced.toString())
             put("watch_status", watchStatus)
-            put("watched_date", watchedDate.toString())
+            put("watched_date", watchedDate?.toString())
             put("times_watched", timesWatched)
             put("added_at", addedAt.toString())
         }
@@ -166,16 +166,16 @@ fun upsertFilm(context: Context, film: Film): Boolean {
 
 private fun Cursor.toFilm() = Film(
     filmId = getInt(getColumnIndexOrThrow("film_id")),
-    title = getString(getColumnIndexOrThrow("title")),
-    originalTitle = getString(getColumnIndexOrThrow("original_title")),
-    overview = getString(getColumnIndexOrThrow("overview")),
+    title = getString(getColumnIndexOrThrow("title")).orEmpty(),
+    originalTitle = getString(getColumnIndexOrThrow("original_title")).orEmpty(),
+    overview = getString(getColumnIndexOrThrow("overview")).orEmpty(),
     releaseDate = getString(getColumnIndexOrThrow("release_date")).toLocalDateOrPlaceholder(),
     runtime = getInt(getColumnIndexOrThrow("runtime")),
     rating = getDouble(getColumnIndexOrThrow("rating")),
-    posterPath = getString(getColumnIndexOrThrow("poster_path")),
-    tmdbStatus = getString(getColumnIndexOrThrow("tmdb_status")),
+    posterPath = getString(getColumnIndexOrThrow("poster_path")).orEmpty(),
+    tmdbStatus = getString(getColumnIndexOrThrow("tmdb_status")).orEmpty(),
     tmdbLastSynced = getString(getColumnIndexOrThrow("tmdb_last_synced")).toLocalDateOrPlaceholder(),
-    watchStatus = getString(getColumnIndexOrThrow("watch_status")),
+    watchStatus = getString(getColumnIndexOrThrow("watch_status")).orEmpty(),
     watchedDate = getString(getColumnIndexOrThrow("watched_date")).toLocalDateOrNull(),
     timesWatched = getInt(getColumnIndexOrThrow("times_watched")),
     addedAt = getString(getColumnIndexOrThrow("added_at")).toLocalDateOrPlaceholder(),
@@ -247,17 +247,19 @@ fun getAllFilmStatus(context: Context, status: String, released: Int? = null): L
 
     when (released) {
         0 -> {
-            query = """ SELECT * FROM Film WHERE watch_status = ? AND release_date > ?"""
+            query =
+                """ SELECT * FROM Film WHERE watch_status = ? AND release_date > ? ORDER BY added_at DESC, title"""
             selectionArgs = arrayOf(status, LocalDate.now().toString())
         }
 
         1 -> {
-            query = """ SELECT * FROM Film WHERE watch_status = ? AND release_date <= ?"""
+            query =
+                """ SELECT * FROM Film WHERE watch_status = ? AND release_date <= ? ORDER BY added_at DESC, title"""
             selectionArgs = arrayOf(status, LocalDate.now().toString())
         }
 
         else -> {
-            query = """ SELECT * FROM Film WHERE watch_status = ?"""
+            query = """ SELECT * FROM Film WHERE watch_status = ? ORDER BY added_at DESC, title"""
             selectionArgs = arrayOf(status)
         }
     }

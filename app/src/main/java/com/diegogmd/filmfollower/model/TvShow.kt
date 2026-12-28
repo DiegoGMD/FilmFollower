@@ -228,17 +228,19 @@ fun getAllTvShowStatus(context: Context, status: String, released: Int? = null):
 
     when (released) {
         0 -> {
-            query = """ SELECT * FROM TvShow WHERE watch_status = ? AND first_air_date > ?"""
+            query =
+                """ SELECT * FROM TvShow WHERE watch_status = ? AND first_air_date > ? ORDER BY added_at DESC, title"""
             selectionArgs = arrayOf(status, LocalDate.now().toString())
         }
 
         1 -> {
-            query = """ SELECT * FROM TvShow WHERE watch_status = ? AND first_air_date <= ?"""
+            query =
+                """ SELECT * FROM TvShow WHERE watch_status = ? AND first_air_date <= ? ORDER BY added_at DESC, title"""
             selectionArgs = arrayOf(status, LocalDate.now().toString())
         }
 
         else -> {
-            query = """ SELECT * FROM TvShow WHERE watch_status = ?"""
+            query = """ SELECT * FROM TvShow WHERE watch_status = ? ORDER BY added_at DESC, title"""
             selectionArgs = arrayOf(status)
         }
     }

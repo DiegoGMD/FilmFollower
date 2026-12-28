@@ -834,7 +834,7 @@ private fun ContentBody(
 
         if (genres.isNotEmpty()) {
             item {
-                SectionCard("Genres") {
+                SectionCard(stringResource(R.string.genres)) {
                     Text(
                         text = genres.joinToString(", "),
                         textAlign = TextAlign.Center,
@@ -846,7 +846,7 @@ private fun ContentBody(
 
         if (overview.isNotEmpty()) {
             item {
-                SectionCard("Overview") {
+                SectionCard(stringResource(R.string.overview)) {
                     Text(
                         text = overview,
                         modifier = Modifier.padding(horizontal = 20.dp)
@@ -857,7 +857,7 @@ private fun ContentBody(
 
         if (cast.isNotEmpty()) {
             item {
-                SectionCard("Cast") {
+                SectionCard(stringResource(R.string.cast)) {
                     ContentCarousel(cast)
                 }
             }
@@ -865,7 +865,7 @@ private fun ContentBody(
 
         if (recommendations.isNotEmpty()) {
             item {
-                SectionCard("Recommendations") {
+                SectionCard(stringResource(R.string.recommendations)) {
                     ContentCarousel(
                         content = recommendations,
                         navController = navController

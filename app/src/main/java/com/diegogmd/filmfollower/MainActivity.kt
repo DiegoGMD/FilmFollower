@@ -28,6 +28,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import com.diegogmd.filmfollower.data.local.archiveStaleContent
 import com.diegogmd.filmfollower.ui.pages.MainScreen
 import com.diegogmd.filmfollower.ui.pages.StartScreen
 import com.diegogmd.filmfollower.ui.theme.FilmFollowerTheme
@@ -51,6 +52,8 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge(
             //statusBarStyle = SystemBarStyle.dark(MaterialTheme.colorScheme.primaryContainer.toArgb())
         )
+
+        archiveStaleContent(this)
 
         val enabled = NotificationPrefs.isEnabled(this)
         val missingPermission = Build.VERSION.SDK_INT >= 33 &&
